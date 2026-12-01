@@ -189,9 +189,19 @@ img{display:block;max-width:100%}
 .rank-info{flex:1;min-width:0}
 .rank-info b{display:block}
 .rank-info span{font-size:13px;color:var(--muted);font-weight:600}
-.dist-row{display:grid;grid-template-columns:52px 1fr 28px;gap:10px;align-items:center;margin:9px 0;font-size:13px;font-weight:700}
-.bar{height:12px;background:var(--card2);border:1px solid var(--line);border-radius:999px;overflow:hidden}
-.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--peach),var(--mango));border-radius:999px}
+/* Rating distribution — Letterboxd-style histogram */
+.histogram{margin-top:6px}
+.hist-bars{display:flex;align-items:flex-end;gap:6px;height:158px;padding-top:20px;border-bottom:2px solid var(--line)}
+.hist-col{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px}
+.hist-count{font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:700;line-height:1;color:var(--ink);height:14px;white-space:nowrap}
+.hist-count--zero{color:var(--muted);opacity:.55}
+.hist-bar{width:100%;max-width:38px;min-height:4px;border-radius:7px 7px 0 0;background:linear-gradient(180deg,var(--mango) 0%,var(--peach2) 55%,var(--peach) 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.45);transition:height .3s ease}
+.hist-bar--zero{background:var(--line);box-shadow:none;height:4px!important;min-height:4px}
+.hist-labels{display:flex;gap:6px;margin-top:8px}
+.hist-label{flex:1;min-width:0;text-align:center;font-family:"JetBrains Mono",monospace;font-size:10.5px;font-weight:700;letter-spacing:-.02em;color:var(--muted);white-space:nowrap}
+.hist-axis{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);font-size:11px;font-weight:700;color:var(--muted)}
+.hist-axis .axis-stars{color:var(--star);letter-spacing:.08em;font-size:12px;line-height:1}
+@media(max-width:520px){.hist-bars{gap:4px;height:138px}.hist-labels{gap:4px}.hist-label{font-size:9.5px}.hist-bar{border-radius:5px 5px 0 0}}
 .how{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
 @media(max-width:640px){.how{grid-template-columns:1fr}}
 .step{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:14px}
@@ -340,6 +350,7 @@ dialog::backdrop{background:rgba(10,6,2,.55);backdrop-filter:blur(4px)}
     </section>
     <section class="panel" aria-labelledby="dist-title">
       <h3 id="dist-title">Rating distribution</h3>
+      <p class="sub" id="distSub"></p>
       <div id="distChart"></div>
     </section>
   </div>
@@ -751,11 +762,30 @@ function renderRankings(){
     </div>`).join("");
 }
 function renderDist(){
-  const buckets = [5,4.5,4,3.5,3,2.5,2,1.5,1,0.5];
+  /* Letterboxd-style histogram: ratings run left → right (½★ to 5★),
+     bar height = how many drinks landed at that rating. */
+  const buckets = [0.5,1,1.5,2,2.5,3,3.5,4,4.5,5];
   const counts = buckets.map(b=> ENTRIES.filter(e=>e.rating===b).length);
   const max = Math.max(1, ...counts);
-  $("#distChart").innerHTML = buckets.map((b,i)=>`
-    <div class="dist-row"><span>${b} ★</span><span class="bar"><i style="width:${(counts[i]/max)*100}%"></i></span><span>${counts[i]}</span></div>`).join("");
+  const total = ENTRIES.length;
+  const avg = fmtAvg(ENTRIES.map(e=>e.rating));
+  const sub = $("#distSub");
+  if(sub) sub.textContent = total + (total===1 ? " rating" : " ratings") + " · Average " + avg + " ★";
+  const maxBarH = 104; /* px, leaves room for the count label above */
+  const summary = buckets.map((b,i)=> counts[i] ? counts[i] + " at " + b + " stars" : null).filter(Boolean).join(", ");
+  $("#distChart").innerHTML = `
+    <div class="histogram" role="img" aria-label="Rating distribution histogram. ${summary}. Average ${avg} stars.">
+      <div class="hist-bars">${buckets.map((b,i)=>{
+        const c = counts[i];
+        const h = c ? Math.max(10, Math.round((c/max)*maxBarH)) : 4;
+        return `<div class="hist-col" title="${c} ${c===1 ? "drink" : "drinks"} rated ${b} ★">
+          <span class="hist-count${c ? "" : " hist-count--zero"}">${c || ""}</span>
+          <div class="hist-bar${c ? "" : " hist-bar--zero"}" style="height:${h}px"></div>
+        </div>`;
+      }).join("")}</div>
+      <div class="hist-labels" aria-hidden="true">${buckets.map(b=>`<span class="hist-label">${b % 1 === 0 ? b.toFixed(0) : b}★</span>`).join("")}</div>
+      <div class="hist-axis" aria-hidden="true"><span>½★ lowest</span><span class="axis-stars">★★★★★</span><span>5★ highest</span></div>
+    </div>`;
 }
 function openDetail(id){
   const e = ENTRIES.find(x=>x.id===id); if(!e) return;
