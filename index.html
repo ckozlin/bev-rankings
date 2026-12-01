@@ -333,6 +333,14 @@ dialog::backdrop{background:rgba(10,6,2,.55);backdrop-filter:blur(4px)}
     <article class="featured" id="featuredCard"></article>
   </section>
 
+  <section class="section" aria-labelledby="dist-title">
+    <div class="panel">
+      <h3 id="dist-title">Rating distribution</h3>
+      <p class="sub" id="distSub"></p>
+      <div id="distChart"></div>
+    </div>
+  </section>
+
   <section class="section" aria-labelledby="diary-title">
     <div class="section-head">
       <div><h2 id="diary-title">Diary</h2></div>
@@ -342,17 +350,10 @@ dialog::backdrop{background:rgba(10,6,2,.55);backdrop-filter:blur(4px)}
     <div class="empty" id="emptyState">No drinks match that search. Try a different flavor or clear the filters.</div>
   </section>
 
-  <div class="two-col">
-    <section class="panel" aria-labelledby="rank-title">
-      <h3 id="rank-title">🏆 The Stack Rankings</h3>
-      <div id="rankList"></div>
-    </section>
-    <section class="panel" aria-labelledby="dist-title">
-      <h3 id="dist-title">Rating distribution</h3>
-      <p class="sub" id="distSub"></p>
-      <div id="distChart"></div>
-    </section>
-  </div>
+  <section class="section panel" aria-labelledby="rank-title">
+    <h3 id="rank-title">🏆 The Stack Rankings</h3>
+    <div id="rankList"></div>
+  </section>
 
   <section class="sip-signal" aria-labelledby="sip-note">
     <div class="sip-fizz" aria-hidden="true">
