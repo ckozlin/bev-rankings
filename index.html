@@ -124,6 +124,24 @@ img{display:block;max-width:100%}
 .section-head p{margin:4px 0 0;color:var(--muted);font-weight:500}
 .count-badge{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:700;background:var(--card);border:1px solid var(--line);padding:7px 10px;border-radius:999px}
 
+/* Collapsible sections */
+.head-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.collapse-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 13px;font-weight:700;cursor:pointer;min-height:40px;font-size:13px}
+.collapse-btn .chev{display:inline-block;transition:transform .25s ease;font-size:12px;line-height:1}
+.collapse-btn[aria-expanded="false"] .chev{transform:rotate(-90deg)}
+.collapse-body[hidden]{display:none!important}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:4px}
+.panel-head h3{margin:0}
+
+/* One-line token rows with Show more */
+.tags-row{display:flex;align-items:flex-start;gap:8px;margin-top:12px}
+.tags-row .tags{margin-top:0;flex:1;min-width:0}
+.tags .tag[hidden],.filters .chip[hidden]{display:none!important}
+.tags-more{flex:none;border:1px solid var(--line);background:var(--card2);color:var(--peach);border-radius:999px;padding:6px 11px;font-size:12px;font-weight:800;cursor:pointer;min-height:32px}
+.filters-row{display:flex;align-items:flex-start;gap:8px;margin-top:10px}
+.filters-row .filters{margin-top:0;flex:1;min-width:0}
+.chip-more{flex:none;color:var(--peach)}
+
 /* Featured card */
 .featured{display:grid;grid-template-columns:230px 1fr;background:var(--card);border:1px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:var(--shadow)}
 @media(max-width:760px){.featured{grid-template-columns:1fr}}
@@ -322,7 +340,10 @@ dialog::backdrop{background:rgba(10,6,2,.55);backdrop-filter:blur(4px)}
         <button id="listBtn" type="button">List</button>
       </div>
     </div>
-    <div class="filters" id="filters" aria-label="Filter by category"></div>
+    <div class="filters-row">
+      <div class="filters" id="filters" aria-label="Filter by category"></div>
+      <button type="button" class="chip chip-more" id="filtersMore" hidden>Show more</button>
+    </div>
   </div>
 
   <section class="section" aria-labelledby="latest-title">
@@ -341,18 +362,28 @@ dialog::backdrop{background:rgba(10,6,2,.55);backdrop-filter:blur(4px)}
     </div>
   </section>
 
+  <section class="section panel" aria-labelledby="rank-title">
+    <div class="panel-head">
+      <h3 id="rank-title">🏆 The Stack Rankings</h3>
+      <button type="button" class="collapse-btn" id="rankToggle" aria-expanded="true" aria-controls="rankBody"><span class="collapse-label">Hide</span><span class="chev" aria-hidden="true">▾</span></button>
+    </div>
+    <div class="collapse-body" id="rankBody">
+      <div id="rankList"></div>
+    </div>
+  </section>
+
   <section class="section" aria-labelledby="diary-title">
     <div class="section-head">
       <div><h2 id="diary-title">Diary</h2></div>
-      <span class="count-badge" id="diaryCount"></span>
+      <div class="head-actions">
+        <span class="count-badge" id="diaryCount"></span>
+        <button type="button" class="collapse-btn" id="diaryToggle" aria-expanded="false" aria-controls="diaryBody"><span class="collapse-label">Show</span><span class="chev" aria-hidden="true">▾</span></button>
+      </div>
     </div>
-    <div class="grid" id="diaryGrid"></div>
-    <div class="empty" id="emptyState">No drinks match that search. Try a different flavor or clear the filters.</div>
-  </section>
-
-  <section class="section panel" aria-labelledby="rank-title">
-    <h3 id="rank-title">🏆 The Stack Rankings</h3>
-    <div id="rankList"></div>
+    <div class="collapse-body" id="diaryBody" hidden>
+      <div class="grid" id="diaryGrid"></div>
+      <div class="empty" id="emptyState">No drinks match that search. Try a different flavor or clear the filters.</div>
+    </div>
   </section>
 
   <section class="sip-signal" aria-labelledby="sip-note">
@@ -672,9 +703,10 @@ function renderStats(){
 function renderFilters(){
   const cats = ["All", ...new Set(ENTRIES.map(e=>e.category))];
   $("#filters").innerHTML = cats.map(c=>`<button type="button" class="chip" data-cat="${c}" aria-pressed="${c===activeCategory}">${c}</button>`).join("");
-  document.querySelectorAll(".chip").forEach(btn=>{
-    btn.addEventListener("click",()=>{ activeCategory = btn.dataset.cat; renderFilters(); renderDiary(); });
+  document.querySelectorAll("#filters .chip").forEach(btn=>{
+    btn.addEventListener("click",()=>{ activeCategory = btn.dataset.cat; expandDiary(); renderFilters(); renderDiary(); });
   });
+  updateFiltersClamp();
 }
 function getFiltered(){
   const q = $("#searchInput").value.trim().toLowerCase();
@@ -709,7 +741,7 @@ function renderFeatured(){
       <div class="stars stars-lg" aria-label="Rated ${e.rating} out of 5 stars">${starString(e.rating)} <span style="font-size:15px;color:var(--muted);font-family:'DM Sans',sans-serif;letter-spacing:0">${e.rating.toFixed(1)} / 5</span></div>
       <div style="margin-top:10px">${eloChipHTML(e, {lg:true, rank:true})}</div>
       ${(e.verdict || e.note) ? `<p class="verdict">${e.verdict ? `<strong>${e.verdict}</strong> ` : ''}${e.note}</p>` : ''}
-      <div class="tags">${e.tags.map(t=>`<span class="tag">${t}</span>`).join("")}</div>
+      <div class="tags-row"><div class="tags" id="featuredTags">${e.tags.map(t=>`<span class="tag">${t}</span>`).join("")}</div><button type="button" class="tags-more" id="featuredTagsMore" hidden>Show more</button></div>
       <div class="meta-grid">${e.meta.map(m=>`<div class="meta"><span>${m.label}</span><b>${m.value}</b></div>`).join("")}</div>
       <div class="actions">
         <button type="button" class="btn btn-primary" data-open="${e.id}">View entry</button>
@@ -717,6 +749,7 @@ function renderFeatured(){
       </div>
     </div>`;
   bindCardActions();
+  setupFeaturedTags();
 }
 function renderDiary(){
   const list = getFiltered();
@@ -811,10 +844,10 @@ function bindCardActions(){
   document.querySelectorAll("[data-copy]").forEach(el=>{ el.onclick = (ev)=>{ ev.stopPropagation(); copyRating(el.dataset.copy); }; });
 }
 window.addEventListener("resize", enforceGridColumns);
-$("#searchInput").addEventListener("input", renderDiary);
-$("#sortSelect").addEventListener("change", renderDiary);
-$("#gridBtn").addEventListener("click",()=>{ viewMode="grid"; $("#gridBtn").classList.add("active"); $("#listBtn").classList.remove("active"); renderDiary(); });
-$("#listBtn").addEventListener("click",()=>{ viewMode="list"; $("#listBtn").classList.add("active"); $("#gridBtn").classList.remove("active"); renderDiary(); });
+$("#searchInput").addEventListener("input", ()=>{ expandDiary(); renderDiary(); });
+$("#sortSelect").addEventListener("change", ()=>{ expandDiary(); renderDiary(); });
+$("#gridBtn").addEventListener("click",()=>{ viewMode="grid"; $("#gridBtn").classList.add("active"); $("#listBtn").classList.remove("active"); expandDiary(); renderDiary(); });
+$("#listBtn").addEventListener("click",()=>{ viewMode="list"; $("#listBtn").classList.add("active"); $("#gridBtn").classList.remove("active"); expandDiary(); renderDiary(); });
 $("#dialogClose").addEventListener("click",()=> $("#detailDialog").close());
 $("#dialogCopy").addEventListener("click",()=> copyRating());
 $("#detailDialog").addEventListener("click",(e)=>{ if(e.target.id==="detailDialog") e.target.close(); });
@@ -868,6 +901,70 @@ function renderHeroExtras(){
     track.style.animationDuration = (sorted.length * 7.8).toFixed(1) + "s";
   }
 }
+/* Collapsible sections + one-line token clamps */
+function setSectionCollapsed(toggle, body, collapsed){
+  if(!toggle || !body) return;
+  body.hidden = collapsed;
+  toggle.setAttribute("aria-expanded", String(!collapsed));
+  const label = toggle.querySelector(".collapse-label");
+  if(label) label.textContent = collapsed ? "Show" : "Hide";
+}
+const diaryToggleEl = $("#diaryToggle"), diaryBodyEl = $("#diaryBody");
+function expandDiary(){ setSectionCollapsed(diaryToggleEl, diaryBodyEl, false); }
+if(diaryToggleEl && diaryBodyEl) diaryToggleEl.addEventListener("click", ()=> setSectionCollapsed(diaryToggleEl, diaryBodyEl, !diaryBodyEl.hidden));
+const rankToggleEl = $("#rankToggle"), rankBodyEl = $("#rankBody");
+if(rankToggleEl && rankBodyEl) rankToggleEl.addEventListener("click", ()=> setSectionCollapsed(rankToggleEl, rankBodyEl, !rankBodyEl.hidden));
+
+/* One-line token rows: tokens past the first row are hidden (not clipped)
+   until Show more is tapped. Row membership is measured by offsetTop,
+   which is immune to border/subpixel height differences. */
+function clampToFirstRow(items){
+  if(!items.length) return false;
+  items.forEach(it=>{ it.hidden = false; });
+  const top = items[0].offsetTop;
+  let anyHidden = false;
+  items.forEach(it=>{ if(it.offsetTop > top + 2){ it.hidden = true; anyHidden = true; } });
+  return anyHidden;
+}
+let filtersExpanded = false;
+function updateFiltersClamp(){
+  const el = $("#filters"), btn = $("#filtersMore");
+  if(!el || !btn) return;
+  const chips = Array.from(el.querySelectorAll(".chip"));
+  if(filtersExpanded){
+    chips.forEach(c=>{ c.hidden = false; });
+    btn.hidden = chips.length === 0;
+    btn.textContent = "Show less";
+    return;
+  }
+  btn.hidden = !clampToFirstRow(chips);
+  btn.textContent = "Show more";
+}
+const filtersMoreBtn = $("#filtersMore");
+if(filtersMoreBtn) filtersMoreBtn.addEventListener("click", ()=>{ filtersExpanded = !filtersExpanded; updateFiltersClamp(); });
+
+let featuredTagsRefresh = null;
+function setupFeaturedTags(){
+  const el = $("#featuredTags"), btn = $("#featuredTagsMore");
+  if(!el || !btn) return;
+  let expanded = false;
+  const update = ()=>{
+    const tags = Array.from(el.querySelectorAll(".tag"));
+    if(expanded){
+      tags.forEach(t=>{ t.hidden = false; });
+      btn.hidden = tags.length === 0;
+      btn.textContent = "Show less";
+      return;
+    }
+    btn.hidden = !clampToFirstRow(tags);
+    btn.textContent = "Show more";
+  };
+  btn.onclick = ()=>{ expanded = !expanded; update(); };
+  featuredTagsRefresh = update;
+  update();
+}
+window.addEventListener("resize", ()=>{ updateFiltersClamp(); if(featuredTagsRefresh) featuredTagsRefresh(); });
+
 renderStats(); renderFilters(); renderFeatured(); renderDiary(); renderRankings(); renderDist(); renderHeroExtras();
 </script>
 </body>
