@@ -327,6 +327,22 @@ dialog::backdrop{background:rgba(10,6,2,.55);backdrop-filter:blur(4px)}
     <div class="marquee" aria-hidden="true"><div class="marquee-track" id="marqueeTrack"></div></div>
   </section>
 
+  <section class="section" aria-labelledby="latest-title">
+    <div class="section-head">
+      <div><h2 id="latest-title">Latest sip</h2></div>
+      <span class="count-badge" id="latestBadge">DEC 4, 2026</span>
+    </div>
+    <article class="featured" id="featuredCard"></article>
+  </section>
+
+  <section class="section" aria-labelledby="dist-title">
+    <div class="panel">
+      <h3 id="dist-title">Rating distribution</h3>
+      <p class="sub" id="distSub"></p>
+      <div id="distChart"></div>
+    </div>
+  </section>
+
   <div class="controls" role="search">
     <div class="controls-row">
       <label class="search"><span aria-hidden="true">⌕</span><input id="searchInput" type="search" placeholder="Search drinks, flavors, brands…" aria-label="Search drinks"></label>
@@ -346,22 +362,6 @@ dialog::backdrop{background:rgba(10,6,2,.55);backdrop-filter:blur(4px)}
     </div>
   </div>
 
-  <section class="section" aria-labelledby="latest-title">
-    <div class="section-head">
-      <div><h2 id="latest-title">Latest sip</h2></div>
-      <span class="count-badge" id="latestBadge">DEC 4, 2026</span>
-    </div>
-    <article class="featured" id="featuredCard"></article>
-  </section>
-
-  <section class="section" aria-labelledby="dist-title">
-    <div class="panel">
-      <h3 id="dist-title">Rating distribution</h3>
-      <p class="sub" id="distSub"></p>
-      <div id="distChart"></div>
-    </div>
-  </section>
-
   <section class="section panel" aria-labelledby="rank-title">
     <div class="panel-head">
       <h3 id="rank-title">🏆 The Stack Rankings</h3>
@@ -369,6 +369,7 @@ dialog::backdrop{background:rgba(10,6,2,.55);backdrop-filter:blur(4px)}
     </div>
     <div class="collapse-body" id="rankBody">
       <div id="rankList"></div>
+      <div class="empty" id="rankEmpty">No drinks in the stack match that search.</div>
     </div>
   </section>
 
@@ -869,14 +870,23 @@ function enforceGridColumns(){
   }
 }
 function renderRankings(){
-  const ranked = rankedList();
-  $("#rankList").innerHTML = ranked.map((e,i)=>`
+  const q = $("#searchInput").value.trim().toLowerCase();
+  const ranked = rankedList().filter(e=>{
+    if(!q) return true;
+    const hay = (e.fullName+" "+e.brand+" "+e.category+" "+e.tags.join(" ")).toLowerCase();
+    return hay.includes(q);
+  });
+  $("#rankEmpty").classList.toggle("show", ranked.length===0);
+  $("#rankList").innerHTML = ranked.map(e=>{
+    const rank = stackRank(e.id);
+    return `
     <div class="rank-row">
-      <span class="rank-num${i===0 ? ' rank-num--champ' : ''}">${i+1}</span>
+      <span class="rank-num${rank===1 ? ' rank-num--champ' : ''}">${rank}</span>
       <img class="rank-thumb" src="${e.image}" alt="">
       <div class="rank-info"><b>${e.fullName}</b><span>${e.category} · ${e.dateLabel}</span></div>
       <span class="rank-side"><span class="stars stars-sm">${starString(e.rating)}</span>${eloChipHTML(e)}</span>
-    </div>`).join("");
+    </div>`;
+  }).join("");
 }
 function renderDist(){
   /* Letterboxd-style histogram: ratings run left → right (½★ to 5★),
@@ -928,7 +938,7 @@ function bindCardActions(){
   document.querySelectorAll("[data-copy]").forEach(el=>{ el.onclick = (ev)=>{ ev.stopPropagation(); copyRating(el.dataset.copy); }; });
 }
 window.addEventListener("resize", enforceGridColumns);
-$("#searchInput").addEventListener("input", ()=>{ expandDiary(); renderDiary(); });
+$("#searchInput").addEventListener("input", ()=>{ expandRankings(); expandDiary(); renderRankings(); renderDiary(); });
 $("#sortSelect").addEventListener("change", ()=>{ expandDiary(); renderDiary(); });
 $("#gridBtn").addEventListener("click",()=>{ viewMode="grid"; $("#gridBtn").classList.add("active"); $("#listBtn").classList.remove("active"); expandDiary(); renderDiary(); });
 $("#listBtn").addEventListener("click",()=>{ viewMode="list"; $("#listBtn").classList.add("active"); $("#gridBtn").classList.remove("active"); expandDiary(); renderDiary(); });
@@ -997,6 +1007,7 @@ const diaryToggleEl = $("#diaryToggle"), diaryBodyEl = $("#diaryBody");
 function expandDiary(){ setSectionCollapsed(diaryToggleEl, diaryBodyEl, false); }
 if(diaryToggleEl && diaryBodyEl) diaryToggleEl.addEventListener("click", ()=> setSectionCollapsed(diaryToggleEl, diaryBodyEl, !diaryBodyEl.hidden));
 const rankToggleEl = $("#rankToggle"), rankBodyEl = $("#rankBody");
+function expandRankings(){ setSectionCollapsed(rankToggleEl, rankBodyEl, false); }
 if(rankToggleEl && rankBodyEl) rankToggleEl.addEventListener("click", ()=> setSectionCollapsed(rankToggleEl, rankBodyEl, !rankBodyEl.hidden));
 
 /* One-line token rows: tokens past the first row are hidden (not clipped)
