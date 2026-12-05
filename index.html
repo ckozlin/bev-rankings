@@ -369,7 +369,7 @@ dialog::backdrop{background:rgba(10,6,2,.55);backdrop-filter:blur(4px)}
     </div>
     <div class="collapse-body" id="rankBody">
       <div id="rankList"></div>
-      <div class="empty" id="rankEmpty">No drinks in the stack match that search.</div>
+      <div class="empty" id="rankEmpty">No drinks in the stack match that filter.</div>
     </div>
   </section>
 
@@ -789,7 +789,7 @@ function renderFilters(){
   const cats = ["All", ...new Set(ENTRIES.map(e=>e.category))];
   $("#filters").innerHTML = cats.map(c=>`<button type="button" class="chip" data-cat="${c}" aria-pressed="${c===activeCategory}">${c}</button>`).join("");
   document.querySelectorAll("#filters .chip").forEach(btn=>{
-    btn.addEventListener("click",()=>{ activeCategory = btn.dataset.cat; expandDiary(); renderFilters(); renderDiary(); });
+    btn.addEventListener("click",()=>{ activeCategory = btn.dataset.cat; expandRankings(); expandDiary(); renderFilters(); renderRankings(); renderDiary(); });
   });
   updateFiltersClamp();
 }
@@ -872,6 +872,7 @@ function enforceGridColumns(){
 function renderRankings(){
   const q = $("#searchInput").value.trim().toLowerCase();
   const ranked = rankedList().filter(e=>{
+    if(activeCategory!=="All" && e.category!==activeCategory) return false;
     if(!q) return true;
     const hay = (e.fullName+" "+e.brand+" "+e.category+" "+e.tags.join(" ")).toLowerCase();
     return hay.includes(q);
