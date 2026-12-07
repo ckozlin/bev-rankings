@@ -7,16 +7,20 @@ const ELO_SEED = {
   "fresca-citrus-2026-12-01": 1532,
   "v8-energy-peach-mango-2026-11-28": 1524,
   "sparkling-ice-black-raspberry-2026-11-28": 1516,
+  "great-value-strawberry-kiwi-electrolyte-mix-2026-12-07": 1512,
+  "diet-dr-pepper-2026-12-07": 1510,
   "sparkling-ice-orange-mango-2026-11-28": 1508,
   "sparkling-ice-strawberry-watermelon-2026-12-04": 1428,
   "yuengling-traditional-lager-2026-11-28": 1424,
   "rationale-japanese-style-dry-2026-12-04": 1422,
   "sparkling-ice-lemon-lime-2026-12-02": 1420,
   "sparkling-ice-kiwi-strawberry-2026-11-28": 1416,
+  "sierra-nevada-hazy-little-thing-2026-12-07": 1414,
   "sparkling-ice-cherry-limeade-2026-11-28": 1410,
   "twinings-chai-2026-12-01": 1404,
   "coke-zero-cherry-2026-12-01": 1350,
   "office-ice-water-2026-12-02": 1319,
+  "coors-light-2026-12-07": 1054,
   "bud-light-next-2026-12-01": 1050
 };
 const eloState = {};
