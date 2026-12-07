@@ -1,5 +1,137 @@
 [
   {
+    "id": "sierra-nevada-hazy-little-thing-2026-12-07",
+    "name": "Hazy Little Thing IPA",
+    "brand": "Sierra Nevada",
+    "fullName": "Sierra Nevada Hazy Little Thing IPA",
+    "category": "Beer",
+    "rating": 3.5,
+    "date": "2026-12-07",
+    "dateLabel": "Monday, Dec 7, 2026",
+    "image": "images/sierra-nevada-hazy-little-thing-2026-12-07.jpg",
+    "imageAlt": "Can of Sierra Nevada Hazy Little Thing IPA",
+    "note": "",
+    "verdict": "",
+    "tags": [
+      "Beer",
+      "Hazy Little Thing IPA",
+      "12 fl oz can"
+    ],
+    "meta": [
+      {
+        "label": "Format",
+        "value": "12 fl oz can"
+      },
+      {
+        "label": "On the label",
+        "value": "6.7% ABV"
+      },
+      {
+        "label": "Category",
+        "value": "Beer"
+      }
+    ]
+  },
+  {
+    "id": "coors-light-2026-12-07",
+    "name": "Coors Light",
+    "brand": "Coors",
+    "fullName": "Coors Light",
+    "category": "Beer",
+    "rating": 3,
+    "date": "2026-12-07",
+    "dateLabel": "Monday, Dec 7, 2026",
+    "image": "images/coors-light-2026-12-07.jpg",
+    "imageAlt": "Can of Coors Light beer",
+    "note": "",
+    "verdict": "",
+    "tags": [
+      "Beer",
+      "Coors Light",
+      "12 fl oz can"
+    ],
+    "meta": [
+      {
+        "label": "Format",
+        "value": "12 fl oz can"
+      },
+      {
+        "label": "On the label",
+        "value": "Cold as the Rockies"
+      },
+      {
+        "label": "Category",
+        "value": "Beer"
+      }
+    ]
+  },
+  {
+    "id": "diet-dr-pepper-2026-12-07",
+    "name": "Diet Dr Pepper",
+    "brand": "Dr Pepper",
+    "fullName": "Diet Dr Pepper",
+    "category": "Soda",
+    "rating": 4.5,
+    "date": "2026-12-07",
+    "dateLabel": "Monday, Dec 7, 2026",
+    "image": "images/diet-dr-pepper-2026-12-07.jpg",
+    "imageAlt": "12-pack of Diet Dr Pepper cans",
+    "note": "",
+    "verdict": "",
+    "tags": [
+      "Soda",
+      "Diet Dr Pepper",
+      "12 fl oz can"
+    ],
+    "meta": [
+      {
+        "label": "Format",
+        "value": "12 fl oz can"
+      },
+      {
+        "label": "On the label",
+        "value": "Diet"
+      },
+      {
+        "label": "Category",
+        "value": "Soda"
+      }
+    ]
+  },
+  {
+    "id": "great-value-strawberry-kiwi-electrolyte-mix-2026-12-07",
+    "name": "Strawberry Kiwi Electrolyte Drink Mix",
+    "brand": "Great Value",
+    "fullName": "Great Value Strawberry Kiwi Electrolyte Drink Mix",
+    "category": "Electrolyte Drink",
+    "rating": 5,
+    "date": "2026-12-07",
+    "dateLabel": "Monday, Dec 7, 2026",
+    "image": "images/great-value-strawberry-kiwi-electrolyte-mix-2026-12-07.jpg",
+    "imageAlt": "Boxes of Great Value Strawberry Kiwi Electrolyte Drink Mix",
+    "note": "",
+    "verdict": "",
+    "tags": [
+      "Electrolyte Drink",
+      "Strawberry Kiwi Electrolyte Drink Mix",
+      "10 packets"
+    ],
+    "meta": [
+      {
+        "label": "Format",
+        "value": "10 packets"
+      },
+      {
+        "label": "On the label",
+        "value": "Electrolyte Vitamin Enhanced"
+      },
+      {
+        "label": "Category",
+        "value": "Electrolyte Drink"
+      }
+    ]
+  },
+  {
     "id": "sparkling-ice-strawberry-watermelon-2026-12-04",
     "name": "Strawberry Watermelon",
     "brand": "Sparkling Ice",
