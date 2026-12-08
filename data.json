@@ -1,5 +1,38 @@
 [
   {
+    "id": "twinings-green-tea-2026-12-08",
+    "name": "Green Tea",
+    "brand": "Twinings",
+    "fullName": "Twinings Green Tea",
+    "category": "Tea",
+    "rating": 3,
+    "date": "2026-12-08",
+    "dateLabel": "Tuesday, Dec 8, 2026",
+    "image": "images/twinings-green-tea-2026-12-08.jpg",
+    "imageAlt": "Box of Twinings Green Tea tea bags",
+    "note": "",
+    "verdict": "",
+    "tags": [
+      "Tea",
+      "Green Tea",
+      "Tea bag"
+    ],
+    "meta": [
+      {
+        "label": "Format",
+        "value": "Tea bag"
+      },
+      {
+        "label": "On the box",
+        "value": "Gently Blended for a Smooth & Refreshing Tea"
+      },
+      {
+        "label": "Category",
+        "value": "Tea"
+      }
+    ]
+  },
+  {
     "id": "vitaminwater-zero-sugar-dragonfruit-power-c-2026-12-08",
     "name": "Zero Sugar Dragonfruit Power-C",
     "brand": "Vitamin Water",
