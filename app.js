@@ -21,6 +21,7 @@ const ELO_SEED = {
   "twinings-chai-2026-12-01": 1404,
   "coke-zero-cherry-2026-12-01": 1350,
   "office-ice-water-2026-12-02": 1319,
+  "twinings-green-tea-2026-12-08": 1300,
   "coors-light-2026-12-07": 1054,
   "bud-light-next-2026-12-01": 1050
 };
