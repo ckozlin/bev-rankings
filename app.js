@@ -17,6 +17,7 @@ const ELO_SEED = {
   "sparkling-ice-kiwi-strawberry-2026-11-28": 1416,
   "sierra-nevada-hazy-little-thing-2026-12-07": 1414,
   "sparkling-ice-cherry-limeade-2026-11-28": 1410,
+  "vitaminwater-zero-sugar-dragonfruit-power-c-2026-12-08": 1407,
   "twinings-chai-2026-12-01": 1404,
   "coke-zero-cherry-2026-12-01": 1350,
   "office-ice-water-2026-12-02": 1319,
