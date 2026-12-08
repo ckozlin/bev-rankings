@@ -1,5 +1,38 @@
 [
   {
+    "id": "vitaminwater-zero-sugar-dragonfruit-power-c-2026-12-08",
+    "name": "Zero Sugar Dragonfruit Power-C",
+    "brand": "Vitamin Water",
+    "fullName": "Vitamin Water Zero Sugar Dragonfruit Power-C",
+    "category": "Flavored Water",
+    "rating": 3.5,
+    "date": "2026-12-08",
+    "dateLabel": "Tuesday, Dec 8, 2026",
+    "image": "images/vitaminwater-zero-sugar-dragonfruit-power-c-2026-12-08.jpg",
+    "imageAlt": "Bottle of Vitamin Water Zero Sugar Dragonfruit Power-C",
+    "note": "",
+    "verdict": "",
+    "tags": [
+      "Flavored Water",
+      "Zero Sugar",
+      "20 fl oz bottle"
+    ],
+    "meta": [
+      {
+        "label": "Format",
+        "value": "20 fl oz bottle"
+      },
+      {
+        "label": "On the label",
+        "value": "Zero Sugar · 0 calories"
+      },
+      {
+        "label": "Category",
+        "value": "Flavored Water"
+      }
+    ]
+  },
+  {
     "id": "sierra-nevada-hazy-little-thing-2026-12-07",
     "name": "Hazy Little Thing IPA",
     "brand": "Sierra Nevada",
