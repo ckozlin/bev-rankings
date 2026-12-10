@@ -106,7 +106,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .friend-chip:active{transform:scale(.97)}
 .hero-friends{position:relative;z-index:1;margin-top:16px;display:grid;gap:8px}
 .hero-friends-label{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:rgba(26,14,0,.72)}
-.hero-chips{gap:7px}
+.hero-chips{gap:7px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+.hero-chips::-webkit-scrollbar{display:none}
+.hero-chips .friend-chip{flex:0 0 auto;white-space:nowrap}
 .hero-chips .friend-chip{min-height:36px;padding:6px 12px;background:rgba(28,19,10,.85);border-color:rgba(255,255,255,.2);color:#FFD166;font-size:13px}
 .friends-empty{margin:0;color:var(--muted);font-size:14px}
 .customize{display:grid;gap:12px;border-top:1px solid var(--line);padding-top:14px}
@@ -240,7 +242,7 @@ footer .signout{font:inherit;font-size:13px;font-weight:700;background:none;bord
           <div class="friend-chips" id="edit-chips" style="margin-bottom:8px"></div>
           <input class="app-input" id="friend-links" placeholder="username, another_friend" autocomplete="off" autocapitalize="none" spellcheck="false">
         </div>
-        <p class="hint">Tap × to remove a chip. Add more usernames separated by commas. Up to 12.</p>
+        <p class="hint">Tap × to remove a chip. Add more usernames separated by commas. Up to 50.</p>
         <button class="app-btn" id="save-customize" type="button">Save</button>
       </div>
       </div>
@@ -662,7 +664,7 @@ $("save-customize").onclick = async ()=>{
   const invalid = tokens.filter(t=>!/^[a-z0-9_]{2,24}$/.test(t));
   if(invalid.length){ alert("Not a valid username: " + invalid[0]); return; }
   const links = [...new Set([...pendingLinks, ...tokens])].filter(u=>u !== USERNAME);
-  if(links.length > 12){ alert("Up to 12 friend links."); return; }
+  if(links.length > 50){ alert("Up to 50 friend links."); return; }
   const btn = $("save-customize");
   btn.disabled = true; btn.textContent = "Saving…";
   const {error} = await sb.from("profiles").update({accent:pendingAccent, links}).eq("id", ME_ID);
@@ -671,6 +673,12 @@ $("save-customize").onclick = async ()=>{
   PROFILE_ACCENT = pendingAccent;
   PROFILE_LINKS = links;
   renderCustomize({accent:PROFILE_ACCENT, links:PROFILE_LINKS});
+  if(links.length){
+    const {data:found} = await sb.from("profiles").select("username").in("username", links);
+    const have = new Set((found||[]).map(r=>r.username));
+    const missing = links.filter(u=>!have.has(u));
+    if(missing.length) alert("Saved. No user yet: " + missing.map(u=>"@"+u).join(", ") + ". They will work once that username is claimed.");
+  }
 };
 
 async function load(){
