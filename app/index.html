@@ -43,6 +43,18 @@ $("send").onclick=async()=>{
   $("msg").textContent=error?error.message:"Check your inbox for the link.";
 };
 async function load(){
+  const pu=new URLSearchParams(location.search).get("u");
+  if(pu){
+    const {data:prof}=await sb.from("profiles").select("*").eq("username",pu.toLowerCase()).maybeSingle();
+    $("auth").hidden=true;$("app").hidden=false;
+    if(!prof){$("who").textContent="No user @"+pu;return;}
+    $("who").textContent="@"+prof.username;
+    document.querySelector("h2").hidden=true;
+    ["dname","dstars","add","out"].forEach(id=>$(id).hidden=true);
+    const {data:drinks}=await sb.from("drinks").select("*").eq("user_id",prof.id).order("elo",{ascending:false});
+    $("stack").innerHTML=(drinks||[]).map(d=>`<li>${d.photo_url?`<img src="${d.photo_url}" style="width:44px;height:44px;object-fit:cover;border-radius:10px;vertical-align:middle;margin-right:10px">`:""}${d.name} — ${d.stars}★ (${d.elo})</li>`).join("");
+    return;
+  }
   const {data:{user}}=await sb.auth.getUser();
   if(!user)return;
   $("auth").hidden=true;$("app").hidden=false;$("who").textContent=user.email;
