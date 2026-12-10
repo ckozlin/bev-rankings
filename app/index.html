@@ -93,6 +93,13 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media (prefers-reduced-motion: reduce){.ko-card.win,.ko-card.ko,.ko-burst{animation:none}.ko-card{transition:none}}
 .longpress{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:pan-y}
 .featured-media .no-photo,.card-media .no-photo{font-size:72px;line-height:1}
+.friend-chips{display:flex;flex-wrap:wrap;gap:8px}
+.friend-chip{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--ink);font-weight:700;text-decoration:none}
+.friend-chip:active{transform:scale(.97)}
+.friends-empty{color:var(--muted);margin:0}
+.friends-edit-btn{font:inherit;font-size:13px;font-weight:700;background:none;border:0;color:var(--peach);cursor:pointer;min-height:44px;padding:6px 0}
+.friends-editor{display:grid;gap:10px;margin-top:12px}
+.friends-editor .hint{color:var(--muted);font-size:13px;margin:0}
 footer .signout{font:inherit;font-size:13px;font-weight:700;background:none;border:0;color:var(--muted);cursor:pointer;padding:6px 0;min-height:44px}
 </style>
 </head>
@@ -192,6 +199,22 @@ footer .signout{font:inherit;font-size:13px;font-weight:700;background:none;bord
       </div>
     </section>
 
+    <section class="section" id="friends-section" aria-labelledby="friends-title" hidden>
+      <div class="section-head">
+        <div><h2 id="friends-title">Friends</h2></div>
+        <button type="button" class="friends-edit-btn" id="friends-edit" hidden>Edit friend links</button>
+      </div>
+      <div class="friend-chips" id="friend-chips"></div>
+      <div class="friends-editor" id="friends-editor" hidden>
+        <input class="app-input" id="friends-input" placeholder="username, anotherfriend" autocomplete="off" autocapitalize="none">
+        <p class="hint">Usernames separated by commas or spaces. Up to 12.</p>
+        <div class="row">
+          <button class="app-btn ghost" id="friends-cancel" type="button">Cancel</button>
+          <button class="app-btn" id="friends-save" type="button">Save links</button>
+        </div>
+      </div>
+    </section>
+
     <footer>
       <span id="footer-name">Bev rankings</span>
       <button type="button" class="signout" id="out" hidden>Sign out</button>
@@ -260,6 +283,8 @@ let ALL = [];        // drinks sorted by ELO desc (stack order)
 let OWN = false;
 let USERNAME = null;
 let EMAIL = null;
+let ME_ID = null;
+let LINKS = [];
 let showingEmail = false;
 let viewMode = "grid";
 
@@ -510,14 +535,46 @@ $("send").onclick = async ()=>{
   $("msg").textContent = error ? error.message : "Check your inbox for the link.";
 };
 
+function renderFriends(){
+  const links = Array.isArray(LINKS) ? LINKS.filter(x=>typeof x === "string" && /^[a-z0-9_]{2,24}$/.test(x)) : [];
+  $("friends-section").hidden = !links.length && !OWN;
+  $("friends-edit").hidden = !OWN;
+  $("friend-chips").innerHTML = links.length
+    ? links.map(u=>`<a class="friend-chip" href="?u=${encodeURIComponent(u)}">@${esc(u)}</a>`).join("")
+    : '<p class="friends-empty">No friend links yet.</p>';
+}
+$("friends-edit").onclick = ()=>{
+  $("friends-input").value = (Array.isArray(LINKS) ? LINKS : []).join(", ");
+  $("friends-editor").hidden = false;
+  $("friends-input").focus();
+};
+$("friends-cancel").onclick = ()=>{ $("friends-editor").hidden = true; };
+$("friends-save").onclick = async ()=>{
+  const raw = $("friends-input").value.split(/[\s,]+/).map(x=>x.trim().toLowerCase().replace(/^@/, "")).filter(Boolean);
+  const invalid = raw.filter(x=>!/^[a-z0-9_]{2,24}$/.test(x));
+  if(invalid.length){ alert("Not valid usernames: " + invalid.join(", ")); return; }
+  const links = [...new Set(raw)].filter(x=>x !== USERNAME);
+  if(links.length > 12){ alert("Up to 12 friend links."); return; }
+  const {error} = await sb.from("profiles").update({links}).eq("id", ME_ID);
+  if(error){ alert(error.message); return; }
+  LINKS = links;
+  $("friends-editor").hidden = true;
+  renderFriends();
+};
+
 async function load(){
-  const pu = new URLSearchParams(location.search).get("u");
+  const pu = (new URLSearchParams(location.search).get("u") || "").toLowerCase();
+  const {data:{user}} = await sb.auth.getUser();
+  let myProf = null;
+  if(user){
+    const {data} = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
+    myProf = data;
+  }
   if(pu){
-    OWN = false; EMAIL = null;
-    const {data:prof} = await sb.from("profiles").select("*").eq("username", pu.toLowerCase()).maybeSingle();
+    const {data:prof} = await sb.from("profiles").select("*").eq("username", pu).maybeSingle();
     $("auth").hidden = true;
     if(!prof){
-      USERNAME = null;
+      OWN = false; EMAIL = null; ME_ID = null; LINKS = []; USERNAME = null;
       $("who").hidden = false;
       $("who-label").textContent = "No user @" + pu;
       $("who").removeAttribute("title");
@@ -525,33 +582,42 @@ async function load(){
       return;
     }
     USERNAME = prof.username;
+    LINKS = Array.isArray(prof.links) ? prof.links : [];
+    OWN = !!(user && myProf && myProf.username === prof.username);
+    EMAIL = OWN ? user.email : null;
+    ME_ID = OWN ? user.id : null;
     renderIdentity();
+    $("profile-setup").hidden = true;
     $("app").hidden = false;
-    $("out").hidden = true;
+    $("out").hidden = !OWN;
+    $("fab").hidden = !OWN;
+    renderFriends();
     const {data:drinks} = await sb.from("drinks").select("*").eq("user_id", prof.id).order("elo",{ascending:false});
     ALL = drinks || [];
     renderAll();
     return;
   }
-  const {data:{user}} = await sb.auth.getUser();
   if(!user){ renderStats(); renderHeroExtras(); return; }
   EMAIL = user.email;
+  ME_ID = user.id;
   $("auth").hidden = true;
-  const {data:prof} = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
-  if(!prof){
+  if(!myProf){
     USERNAME = null;
     renderIdentity();
     $("profile-setup").hidden = false;
     renderStats(); renderHeroExtras();
     return;
   }
-  USERNAME = prof.username;
+  USERNAME = myProf.username;
+  LINKS = Array.isArray(myProf.links) ? myProf.links : [];
   OWN = true;
+  history.replaceState(null, "", location.pathname + "?u=" + encodeURIComponent(USERNAME));
   renderIdentity();
   $("profile-setup").hidden = true;
   $("app").hidden = false;
   $("out").hidden = false;
   $("fab").hidden = false;
+  renderFriends();
   const {data:drinks} = await sb.from("drinks").select("*").eq("user_id", user.id).order("elo",{ascending:false});
   ALL = drinks || [];
   renderAll();
