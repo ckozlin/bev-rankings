@@ -44,15 +44,16 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .photo-wrap,.sheet-group{min-width:0}
 #photo-actions{position:absolute;right:12px;bottom:12px;display:flex;gap:8px;z-index:2}
 #photo-actions button{font:inherit;font-size:14px;font-weight:700;min-height:44px;padding:8px 14px;border:0;border-radius:999px;background:rgba(20,15,11,.72);color:#fff;cursor:pointer;backdrop-filter:blur(8px)}
-.sheet-group{background:var(--card2);border:1px solid var(--line);border-radius:22px;padding:16px;display:grid;gap:16px}
+.sheet-group{background:var(--card2);border:1px solid var(--line);border-radius:22px;padding:16px;display:grid;gap:16px;overflow:hidden}
+.sheet-group>*{min-width:0}
 .sheet-label{display:block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 8px 2px}
-#dname{background:var(--card);border-radius:16px;min-height:54px;font-size:17px}
+#dname{background:var(--card);border-radius:16px;min-height:54px;font-size:17px;width:100%;min-width:0;box-sizing:border-box}
 .rating-row{display:flex;align-items:center;justify-content:flex-start;gap:14px}
-.star-picker{display:flex;align-items:center;flex:none;width:270px;touch-action:none;cursor:pointer;-webkit-user-select:none;user-select:none}
-.star-half{position:relative;display:block;width:27px;height:54px;overflow:hidden;cursor:pointer;color:var(--line);-webkit-tap-highlight-color:transparent}
-.star-half svg{position:absolute;top:1px;width:52px;height:52px;fill:currentColor;stroke:var(--muted);stroke-width:.7;stroke-linejoin:round;pointer-events:none}
-.star-half.left svg{left:1px}
-.star-half.right svg{left:-25px}
+.star-picker{display:flex;align-items:center;flex:none;width:220px;touch-action:none;cursor:pointer;-webkit-user-select:none;user-select:none}
+.star-half{position:relative;display:block;width:22px;height:44px;overflow:hidden;cursor:pointer;color:var(--line);-webkit-tap-highlight-color:transparent}
+.star-half svg{position:absolute;top:0;width:44px;height:44px;fill:currentColor;stroke:var(--muted);stroke-width:.7;stroke-linejoin:round;pointer-events:none}
+.star-half.left svg{left:0}
+.star-half.right svg{left:-22px}
 .star-half.on{color:var(--star)}
 .star-half.on svg{stroke:var(--star)}
 .star-picker input{position:absolute;opacity:0;width:1px;height:1px}
