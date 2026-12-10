@@ -151,7 +151,9 @@ footer .signout{font:inherit;font-size:13px;font-weight:700;background:none;bord
 
   <section class="section panel auth-box" id="auth">
     <h3>Sign in</h3>
-    <p class="sub">Friends only. Enter your invited email for a magic link.</p>
+    <p class="sub">Friends only. Continue with Google, or enter your invited email for a magic link.</p>
+    <button class="app-btn" id="google" type="button" style="background:var(--card);color:var(--ink);border:1px solid var(--line)">Continue with Google</button>
+    <p class="sub" style="text-align:center;margin:4px 0">or</p>
     <input class="app-input" id="email" type="email" placeholder="you@example.com" autocomplete="email">
     <button class="app-btn" id="send" type="button">Send link</button>
     <p class="sub" id="msg"></p>
@@ -588,6 +590,10 @@ $("who").addEventListener("click", ()=>{
   if(USERNAME && EMAIL){ showingEmail = !showingEmail; renderIdentity(); }
 });
 
+$("google").onclick = async ()=>{
+  const {error} = await sb.auth.signInWithOAuth({provider:"google", options:{redirectTo: location.origin + location.pathname + (stashedInvite() ? "?invite=" + encodeURIComponent(stashedInvite()) : "")}});
+  if(error) $("msg").textContent = error.message;
+};
 $("send").onclick = async ()=>{
   const email = $("email").value.trim();
   if(!stashedInvite()){
