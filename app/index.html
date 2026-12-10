@@ -161,6 +161,7 @@ footer .signout{font:inherit;font-size:13px;font-weight:700;background:none;bord
       <input class="app-input" id="username" placeholder="username" autocomplete="username">
       <button class="app-btn" id="save-profile" type="button">Claim</button>
     </div>
+    <p class="sub" id="claim-msg"></p>
   </section>
 
   <div id="app" hidden>
@@ -307,6 +308,24 @@ footer .signout{font:inherit;font-size:13px;font-weight:700;background:none;bord
 const sb = supabase.createClient("https://gzxtmdoukkajxbnltcqz.supabase.co","sb_publishable_fY347aV5F-uN2xdNn07_UQ_4xRz_UTb");
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* Shared invite link: ?invite=CODE stashes the code and leaves the URL clean */
+(function(){
+  try{
+    const params = new URLSearchParams(location.search);
+    const code = (params.get("invite") || "").trim();
+    if(code){
+      localStorage.setItem("bev_invite", code);
+      params.delete("invite");
+      const qs = params.toString();
+      history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
+    }
+    if(localStorage.getItem("bev_invite")){
+      const sub = document.querySelector("#auth .sub");
+      if(sub) sub.textContent = "You have an invite. Enter your email for a magic link.";
+    }
+  }catch(e){}
+})();
+const stashedInvite = () => { try{ return localStorage.getItem("bev_invite") || ""; }catch(e){ return ""; } };
 
 let ALL = [];        // drinks sorted by ELO desc (stack order)
 let OWN = false;
@@ -563,8 +582,10 @@ $("who").addEventListener("click", ()=>{
 
 $("send").onclick = async ()=>{
   const email = $("email").value.trim();
-  const {data:invited} = await sb.rpc("is_invited",{check_email:email});
-  if(!invited){ $("msg").textContent = "That email isn't invited yet."; return; }
+  if(!stashedInvite()){
+    const {data:invited} = await sb.rpc("is_invited",{check_email:email});
+    if(!invited){ $("msg").textContent = "That email isn't invited yet."; return; }
+  }
   const {error} = await sb.auth.signInWithOtp({email, options:{emailRedirectTo: location.origin + location.pathname}});
   $("msg").textContent = error ? error.message : "Check your inbox for the link.";
 };
@@ -714,8 +735,25 @@ async function load(){
 
 $("save-profile").onclick = async ()=>{
   const {data:{user}} = await sb.auth.getUser();
+  if(!user){ $("claim-msg").textContent = "Sign in first, then claim your username."; return; }
+  let {data:invited} = await sb.rpc("is_invited",{check_email:user.email});
+  const code = stashedInvite();
+  if(!invited && code){
+    const {error:redeemError} = await sb.rpc("redeem_invite",{code});
+    if(!redeemError){
+      ({data:invited} = await sb.rpc("is_invited",{check_email:user.email}));
+    }
+  }
+  if(!invited){
+    $("claim-msg").textContent = code
+      ? "That invite link did not work. Ask for a fresh one."
+      : "This email is not invited yet. Open an invite link first.";
+    return;
+  }
   const {error} = await sb.from("profiles").insert({id:user.id, username:$("username").value.trim().toLowerCase()});
-  if(error) alert(error.message); else load();
+  if(error){ $("claim-msg").textContent = error.message; return; }
+  try{ localStorage.removeItem("bev_invite"); }catch(e){}
+  load();
 };
 let photoObjectUrl = null;
 let placeBusy = false;
