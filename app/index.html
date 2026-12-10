@@ -37,7 +37,7 @@ async function load(){
   if(!user)return;
   $("auth").hidden=true;$("app").hidden=false;$("who").textContent=user.email;
   const {data:prof}=await sb.from("profiles").select("*").eq("id",user.id).maybeSingle();
-  if(!prof){$("profile-setup").hidden=false;return;}
+  if(!prof){$("profile-setup").hidden=false;return;}$("profile-setup").hidden=true;
   const {data:drinks}=await sb.from("drinks").select("*").eq("user_id",user.id).order("elo",{ascending:false});
   $("stack").innerHTML=(drinks||[]).map(d=>`<li>${d.name} — ${d.stars}★ (${d.elo})</li>`).join("");
 }
