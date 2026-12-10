@@ -245,7 +245,7 @@ footer .signout{font:inherit;font-size:13px;font-weight:700;background:none;bord
   </div>
   <button class="app-btn" id="add" type="button">Place it</button>
   <div id="place" hidden>
-    <p>Which do you prefer?</p>
+    <p id="place-title">Which do you prefer?</p>
     <div class="ko-arena" id="ko-arena"></div>
     <div class="ko-dots" id="ko-dots" aria-hidden="true"></div>
   </div>
@@ -627,6 +627,8 @@ function clearPhoto(){
   $("photo-pick").setAttribute("aria-label", "Add photo");
 }
 function resetSheet(){
+  $("add").disabled = false; $("add").textContent = "Place it";
+  $("place-title").textContent = "Which do you prefer?";
   $("dname").value = "";
   setStars(null);
   clearPhoto();
@@ -822,7 +824,12 @@ function ask(){
   });
 }
 async function finish(){
-  $("place").hidden = true;
+  $("place").hidden = false;
+  $("place-title").textContent = "🏆 Placing it in your stack…";
+  $("ko-arena").innerHTML = "";
+  $("ko-dots").innerHTML = Array.from({length:P.total}, ()=>'<span class="ko-dot on"></span>').join("");
+  $("add").disabled = true;
+  $("add").textContent = "Placing…";
   const above = P.drinks[P.lo-1], below = P.drinks[P.lo];
   let elo;
   if(!above && !below) elo = 1400;
@@ -835,12 +842,16 @@ async function finish(){
   if(P.photo){
     const path = P.user.id + "/" + Date.now() + "-" + P.photo.name.replace(/[^a-zA-Z0-9.]/g,"_");
     const {error:upErr} = await sb.storage.from("drink-photos").upload(path, P.photo);
-    if(upErr){ alert(upErr.message); return; }
+    if(upErr){ alert(upErr.message); $("add").disabled = false; $("add").textContent = "Place it"; return; }
     photo_url = sb.storage.from("drink-photos").getPublicUrl(path).data.publicUrl;
   }
   const {error} = await sb.from("drinks").insert({user_id:P.user.id, name:P.name, stars:P.stars, elo, photo_url});
-  if(error) alert(error.message);
-  else { closeSheet(); load(); }
+  if(error){ alert(error.message); $("add").disabled = false; $("add").textContent = "Place it"; }
+  else {
+    closeSheet();
+    await load();
+    document.querySelector('[aria-labelledby="rank-title"]').scrollIntoView({behavior:"smooth", block:"start"});
+  }
 }
 $("out").onclick = async ()=>{ await sb.auth.signOut(); location.reload(); };
 load();
