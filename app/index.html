@@ -1,86 +1,113 @@
-<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bev Rankings — sign in</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><style>
-:root{--bg:#FFF6EC;--card:#fff;--ink:#1C130A;--muted:#6B5D4F;--line:#F0DDC8;--peach:#FF6B1A}
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bev Rankings</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#FFF6EC;--card:#fff;--ink:#1C130A;--muted:#6B5D4F;--line:#F0DDC8;--peach:#FF6B1A;--mango:#FFB800;--star:#FF9E00}
 @media(prefers-color-scheme:dark){:root{--bg:#140F0B;--card:#211812;--ink:#FFF3E6;--muted:#C9B6A3;--line:#3A2A1E}}
-body{background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif}
-h1{font-size:40px;margin:0 0 4px} h2{margin:28px 0 10px}
-input{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px}
-button{background:var(--peach);color:#fff;border:0;border-radius:12px;font-weight:700;cursor:pointer}
-#out{background:transparent;color:var(--muted);border:1px solid var(--line)}
-#stack{padding:0;list-style:none}
-#stack li{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:8px 0;font-weight:600}
-
-body{max-width:560px;margin:0 auto;padding:20px 16px 48px}
-input,button{min-height:48px;font-size:16px}
-#email{width:100%;margin-bottom:8px;box-sizing:border-box}
-#send{width:100%}
-#dname{width:100%;box-sizing:border-box;margin-bottom:8px}
-#dstars{width:90px}
-#stack li{display:flex;align-items:center;gap:10px}
-#stack img{flex:none}
-#place button{min-height:64px;font-size:17px}
-</style></head>
-<body>
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif;line-height:1.5}
+.wrap{max-width:640px;margin:0 auto;padding:24px 18px 110px}
+h1{font-size:42px;line-height:1.05;margin:0 0 6px;letter-spacing:-.02em}
+.sub{color:var(--muted);margin:0 0 24px}
+h2{font-size:24px;margin:32px 0 12px}
+input,button{font:inherit;min-height:48px;font-size:16px;border-radius:14px}
+input{background:var(--card);color:var(--ink);border:1px solid var(--line);padding:10px 14px;width:100%}
+button{background:var(--peach);color:#fff;border:0;font-weight:700;cursor:pointer;padding:10px 18px}
+.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.row{display:flex;gap:8px}.row>*{flex:1}
+#stack{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+#stack li{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px 14px;box-shadow:0 6px 18px rgba(124,62,0,.08)}
+#stack img{width:52px;height:52px;object-fit:cover;border-radius:14px;flex:none}
+.rank{font-weight:800;color:var(--peach);width:28px;text-align:center;flex:none}
+.meta{flex:1;min-width:0}
+.name{font-weight:700}
+.stars{color:var(--star);letter-spacing:2px}
+.elo{display:inline-block;background:linear-gradient(90deg,var(--peach),var(--mango));color:#fff;font-weight:800;font-size:12px;padding:2px 8px;border-radius:999px;margin-left:6px}
+.del{flex:none;width:36px;height:36px;min-height:36px;padding:0;background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:12px}
+#fab{position:fixed;right:20px;bottom:24px;width:64px;height:64px;border-radius:50%;font-size:28px;box-shadow:0 12px 28px rgba(255,107,26,.45);z-index:5}
+#sheet{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--line);border-radius:24px 24px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));z-index:6;box-shadow:0 -12px 40px rgba(0,0,0,.25)}
+#sheet .inner{max-width:640px;margin:0 auto;display:grid;gap:10px}
+#place button{min-height:72px;font-size:17px}
+</style></head><body><div class="wrap">
 <h1>Bev Rankings</h1>
-<div id="auth">
- <p>Friends only. Enter your invited email for a magic link.</p>
- <input id="email" type="email" placeholder="you@example.com" style="width:70%;padding:10px">
- <button id="send" style="padding:10px">Send link</button>
- <p id="msg"></p>
+<p class="sub" id="who">Friends only. Enter your invited email for a magic link.</p>
+<div id="auth" style="display:grid;gap:10px">
+ <input id="email" type="email" placeholder="you@example.com">
+ <button id="send">Send link</button>
+ <p id="msg" class="sub"></p>
 </div>
 <div id="app" hidden>
- <p id="who"></p>
- <div id="profile-setup" hidden>
-  <input id="username" placeholder="username" style="padding:10px">
-  <button id="save-profile" style="padding:10px">Claim username</button>
+ <div id="profile-setup" hidden class="row">
+  <input id="username" placeholder="username">
+  <button id="save-profile">Claim</button>
  </div>
- <h2>Add a drink</h2>
- <div style="display:flex;gap:8px"><input id="dname" placeholder="Drink name" style="flex:1;padding:10px;box-sizing:border-box">
- <input id="dstars" type="number" min="0" max="5" step="0.5" placeholder="★" style="width:72px;padding:10px;box-sizing:border-box;text-align:center">
- </div><button id="add" style="width:100%;margin-top:8px">Place it</button><div id="place" hidden><p id="place-q"></p><div style="display:flex;gap:8px;align-items:stretch"><button id="place-new" style="flex:1;padding:12px"></button><button id="place-old" style="flex:1;padding:12px;background:var(--card);color:var(--ink);border:1px solid var(--line)"></button></div></div>
- <h2>Your stack</h2><ol id="stack"></ol>
- <button id="out">Sign out</button>
+ <h2 id="stack-h">Your stack</h2>
+ <ol id="stack"></ol>
+ <p style="margin-top:28px"><button id="out" class="ghost">Sign out</button></p>
 </div>
+</div>
+<button id="fab" hidden aria-label="Add a drink">📝</button>
+<div id="sheet" hidden><div class="inner">
+ <h2 style="margin:0">Add a drink</h2>
+ <input id="dname" placeholder="Drink name">
+ <div class="row">
+  <input id="dstars" type="number" min="0" max="5" step="0.5" placeholder="Stars (0 to 5)" style="text-align:center">
+ </div>
+ <button id="add">Place it</button>
+ <div id="place" hidden>
+  <p>Which do you prefer?</p>
+  <div class="row">
+   <button id="place-new"></button>
+   <button id="place-old" class="ghost"></button>
+  </div>
+ </div>
+ <button id="close-sheet" class="ghost">Cancel</button>
+</div></div>
 <script>
-const sb = supabase.createClient("https://gzxtmdoukkajxbnltcqz.supabase.co","sb_publishable_fY347aV5F-uN2xdNn07_UQ_4xRz_UTb");
+const sb=supabase.createClient("https://gzxtmdoukkajxbnltcqz.supabase.co","sb_publishable_fY347aV5F-uN2xdNn07_UQ_4xRz_UTb");
 const $=id=>document.getElementById(id);
+const starStr=s=>s==null?"":"★".repeat(Math.floor(s))+(s%1?"½":"");
+function render(drinks,own){
+  $("stack").innerHTML=(drinks||[]).map((d,i)=>`<li><span class="rank">${i+1}</span>${d.photo_url?`<img src="${d.photo_url}" alt="">`:""}<span class="meta"><span class="name">${d.name}</span><br><span class="stars">${starStr(d.stars)}</span><span class="elo">ELO ${d.elo}</span></span>${own?`<button class="del" onclick="delDrink('${d.id}')" aria-label="Delete">✕</button>`:""}</li>`).join("");
+}
 $("send").onclick=async()=>{
   const email=$("email").value.trim();
   const {data:invited}=await sb.rpc("is_invited",{check_email:email});
   if(!invited){$("msg").textContent="That email isn't invited yet.";return;}
-  const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.href}});
+  const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname}});
   $("msg").textContent=error?error.message:"Check your inbox for the link.";
 };
 async function load(){
   const pu=new URLSearchParams(location.search).get("u");
   if(pu){
     const {data:prof}=await sb.from("profiles").select("*").eq("username",pu.toLowerCase()).maybeSingle();
-    $("auth").hidden=true;$("app").hidden=false;
+    $("auth").hidden=true;$("app").hidden=false;$("out").hidden=true;
     if(!prof){$("who").textContent="No user @"+pu;return;}
     $("who").textContent="@"+prof.username;
-    document.querySelector("h2").hidden=true;
-    ["dname","dstars","add","out"].forEach(id=>$(id).hidden=true);
+    $("stack-h").textContent="Stack";
     const {data:drinks}=await sb.from("drinks").select("*").eq("user_id",prof.id).order("elo",{ascending:false});
-    $("stack").innerHTML=(drinks||[]).map(d=>`<li>${d.photo_url?`<img src="${d.photo_url}" style="width:44px;height:44px;object-fit:cover;border-radius:10px;vertical-align:middle;margin-right:10px">`:""}${d.name} — ${d.stars}★ (${d.elo})</li>`).join("");
-    return;
+    render(drinks,false);return;
   }
   const {data:{user}}=await sb.auth.getUser();
   if(!user)return;
   $("auth").hidden=true;$("app").hidden=false;$("who").textContent=user.email;
   const {data:prof}=await sb.from("profiles").select("*").eq("id",user.id).maybeSingle();
-  if(!prof){$("profile-setup").hidden=false;return;}$("profile-setup").hidden=true;
+  if(!prof){$("profile-setup").hidden=false;return;}
+  $("profile-setup").hidden=true;$("fab").hidden=false;
   const {data:drinks}=await sb.from("drinks").select("*").eq("user_id",user.id).order("elo",{ascending:false});
-  $("stack").innerHTML=(drinks||[]).map(d=>`<li>${d.photo_url?`<img src="${d.photo_url}" style="width:44px;height:44px;object-fit:cover;border-radius:10px;vertical-align:middle;margin-right:10px">`:""}${d.name} — ${d.stars}★ (${d.elo}) <button onclick="delDrink('${d.id}')" style="margin-left:auto;flex:none;width:36px;height:36px;min-height:36px;background:transparent;color:var(--muted);border:1px solid var(--line);padding:0">✕</button></li>`).join("");
+  render(drinks,true);
 }
 $("save-profile").onclick=async()=>{
   const {data:{user}}=await sb.auth.getUser();
   const {error}=await sb.from("profiles").insert({id:user.id,username:$("username").value.trim().toLowerCase()});
   if(error)alert(error.message);else load();
 };
+$("fab").onclick=()=>{$("sheet").hidden=false;$("dname").focus();};
+$("close-sheet").onclick=()=>{$("sheet").hidden=true;$("place").hidden=true;};
 let P=null;
 $("add").onclick=async()=>{
-  const name=$("dname").value.trim(); if(!name)return;
+  const name=$("dname").value.trim();if(!name)return;
   const {data:{user}}=await sb.auth.getUser();
   const {data:drinks}=await sb.from("drinks").select("*").eq("user_id",user.id).order("elo",{ascending:false});
   P={user,name,stars:parseFloat($("dstars").value)||null,drinks:drinks||[],lo:0,hi:(drinks||[]).length};
@@ -88,9 +115,8 @@ $("add").onclick=async()=>{
 };
 function ask(){
   if(P.lo>=P.hi)return finish();
-  const mid=(P.lo+P.hi)>>1, opp=P.drinks[mid];
+  const mid=(P.lo+P.hi)>>1,opp=P.drinks[mid];
   $("place").hidden=false;
-  $("place-q").textContent="Which do you prefer?";
   $("place-new").textContent=P.name;
   $("place-old").textContent=opp.name;
   $("place-new").onclick=()=>{P.hi=mid;ask();};
@@ -98,7 +124,7 @@ function ask(){
 }
 async function finish(){
   $("place").hidden=true;
-  const above=P.drinks[P.lo-1], below=P.drinks[P.lo];
+  const above=P.drinks[P.lo-1],below=P.drinks[P.lo];
   let elo;
   if(!above&&!below)elo=1400;
   else if(!above)elo=below.elo+8;
@@ -107,9 +133,14 @@ async function finish(){
   if(above&&elo>=above.elo)elo=above.elo-1;
   if(below&&elo<=below.elo)elo=below.elo+1;
   const {error}=await sb.from("drinks").insert({user_id:P.user.id,name:P.name,stars:P.stars,elo});
-  if(error)alert(error.message);else{$("dname").value="";$("dstars").value="";load();}
+  if(error)alert(error.message);
+  else{$("dname").value="";$("dstars").value="";$("sheet").hidden=true;load();}
 }
+window.delDrink=async id=>{
+  if(!confirm("Delete this drink?"))return;
+  const {error}=await sb.from("drinks").delete().eq("id",id);
+  if(error)alert(error.message);else load();
+};
 $("out").onclick=async()=>{await sb.auth.signOut();location.reload();};
-window.delDrink=async id=>{if(!confirm("Delete this drink?"))return;const {error}=await sb.from("drinks").delete().eq("id",id);if(error)alert(error.message);else load();};
 load();
 </script></body></html>
