@@ -100,6 +100,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .featured-media .no-photo,.card-media .no-photo{font-size:72px;line-height:1}
 .friends-panel{display:grid;gap:14px}
 .friend-chips{display:flex;flex-wrap:wrap;gap:8px}
+.edit-chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 8px 6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--peach);font-weight:800;font-size:14px}
+.edit-chip button{width:28px;height:28px;border-radius:50%;border:0;background:var(--card);color:var(--muted);font-size:16px;line-height:1;cursor:pointer}
 .friend-chip{display:inline-flex;align-items:center;min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--peach);font-weight:800;font-size:14px;text-decoration:none;max-width:100%;overflow-wrap:anywhere}
 .friend-chip:active{transform:scale(.97)}
 .hero-friends{position:relative;z-index:1;margin-top:16px;display:grid;gap:8px}
@@ -233,9 +235,10 @@ footer .signout{font:inherit;font-size:13px;font-weight:700;background:none;bord
         </div>
         <div>
           <label class="sheet-label" for="friend-links">Friend links</label>
+          <div class="friend-chips" id="edit-chips" style="margin-bottom:8px"></div>
           <input class="app-input" id="friend-links" placeholder="username, another_friend" autocomplete="off" autocapitalize="none" spellcheck="false">
         </div>
-        <p class="hint">Usernames separated by commas. Up to 12.</p>
+        <p class="hint">Tap × to remove a chip. Add more usernames separated by commas. Up to 12.</p>
         <button class="app-btn" id="save-customize" type="button">Save</button>
       </div>
       </div>
@@ -314,6 +317,7 @@ let showingEmail = false;
 let PROFILE_ACCENT = "orange";
 let PROFILE_LINKS = [];
 let pendingAccent = "orange";
+let pendingLinks = [];
 let viewMode = "grid";
 
 function starString(rating){
@@ -606,6 +610,13 @@ function renderSwatches(){
     btn.onclick = ()=>{ pendingAccent = btn.dataset.accent; applyAccent(pendingAccent); renderSwatches(); };
   });
 }
+function renderEditChips(){
+  $("edit-chips").innerHTML = pendingLinks.map(u =>
+    `<span class="edit-chip">@${esc(u)}<button type="button" data-remove="${esc(u)}" aria-label="Remove ${esc(u)}">×</button></span>`).join("");
+  $("edit-chips").querySelectorAll("[data-remove]").forEach(btn=>{
+    btn.onclick = ()=>{ pendingLinks = pendingLinks.filter(u=>u !== btn.dataset.remove); renderEditChips(); };
+  });
+}
 function renderCustomize(prof){
   PROFILE_ACCENT = prof && PALETTES[prof.accent] ? prof.accent : "orange";
   PROFILE_LINKS = validLinks(prof ? prof.links : []);
@@ -618,7 +629,9 @@ function renderCustomize(prof){
   $("customize").hidden = !OWN;
   $("friends-section").hidden = !OWN;
   if(OWN){
-    $("friend-links").value = PROFILE_LINKS.join(", ");
+    pendingLinks = [...PROFILE_LINKS];
+    $("friend-links").value = "";
+    renderEditChips();
     renderSwatches();
   }
 }
@@ -626,7 +639,7 @@ $("save-customize").onclick = async ()=>{
   const tokens = $("friend-links").value.split(/[\s,]+/).map(t=>t.trim().toLowerCase().replace(/^@/, "")).filter(Boolean);
   const invalid = tokens.filter(t=>!/^[a-z0-9_]{2,24}$/.test(t));
   if(invalid.length){ alert("Not a valid username: " + invalid[0]); return; }
-  const links = [...new Set(tokens)].filter(u=>u !== USERNAME);
+  const links = [...new Set([...pendingLinks, ...tokens])].filter(u=>u !== USERNAME);
   if(links.length > 12){ alert("Up to 12 friend links."); return; }
   const btn = $("save-customize");
   btn.disabled = true; btn.textContent = "Saving…";
