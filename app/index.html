@@ -69,9 +69,26 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .rating-hint{font-size:13px;color:var(--muted);white-space:nowrap}
 @media (prefers-reduced-motion: reduce){.glass-surface,.glass-bubble{animation:none}.glass-liquid{transition:none}}
 #add{width:100%;min-height:56px;border-radius:18px;font-size:17px}
-#place{display:grid;gap:12px}
+#place{display:grid;gap:12px;min-width:0}
 #place p{margin:0;text-align:center;font-weight:700;font-size:17px}
-#place button{min-height:68px;font-size:17px;border-radius:18px}
+.ko-arena{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:12px;min-width:0}
+.ko-card{position:relative;border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:20px;padding:12px 10px 14px;cursor:pointer;font:inherit;display:grid;justify-items:center;gap:9px;min-width:0;transition:transform .15s;-webkit-tap-highlight-color:transparent}
+.ko-card:active{transform:scale(.97)}
+.ko-photo{width:100%;aspect-ratio:4/3;border-radius:14px;object-fit:cover;display:block;background:var(--card)}
+.ko-placeholder{display:grid;place-items:center;font-size:44px}
+.ko-name{font-weight:800;font-size:15px;text-align:center;line-height:1.2;min-height:36px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.ko-sub{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--muted);white-space:nowrap}
+.ko-vs{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:3;width:42px;height:42px;border-radius:50%;background:var(--peach);color:#fff;display:grid;place-items:center;font-weight:900;font-style:italic;font-size:15px;box-shadow:0 6px 18px rgba(255,107,26,.45);pointer-events:none}
+.ko-card.win{animation:ko-win .65s ease forwards;border-color:var(--peach)}
+@keyframes ko-win{0%{transform:scale(1)}35%{transform:scale(1.06) rotate(-1.5deg)}70%{transform:scale(1.03) rotate(1deg)}100%{transform:scale(1.04)}}
+.ko-card.ko{animation:ko-out .7s ease forwards}
+@keyframes ko-out{0%{transform:translateX(0) rotate(0);opacity:1}20%{transform:translateX(7px) rotate(3deg)}40%{transform:translateX(-6px) rotate(-3deg)}100%{transform:translateY(42px) rotate(13deg);opacity:.25;filter:grayscale(.8)}}
+.ko-burst{position:absolute;z-index:4;font-size:21px;pointer-events:none;animation:ko-burst .7s ease-out forwards}
+@keyframes ko-burst{0%{transform:translate(-50%,-50%) scale(.5);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.3) rotate(120deg);opacity:0}}
+.ko-dots{display:flex;justify-content:center;gap:6px;min-height:8px}
+.ko-dot{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.ko-dot.on{background:var(--peach)}
+@media (prefers-reduced-motion: reduce){.ko-card.win,.ko-card.ko,.ko-burst{animation:none}.ko-card{transition:none}}
 .longpress{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:pan-y}
 .featured-media .no-photo,.card-media .no-photo{font-size:72px;line-height:1}
 footer .signout{font:inherit;font-size:13px;font-weight:700;background:none;border:0;color:var(--muted);cursor:pointer;padding:6px 0;min-height:44px}
@@ -225,10 +242,8 @@ footer .signout{font:inherit;font-size:13px;font-weight:700;background:none;bord
   <button class="app-btn" id="add" type="button">Place it</button>
   <div id="place" hidden>
     <p>Which do you prefer?</p>
-    <div class="row">
-      <button class="app-btn" id="place-new" type="button"></button>
-      <button class="app-btn ghost" id="place-old" type="button"></button>
-    </div>
+    <div class="ko-arena" id="ko-arena"></div>
+    <div class="ko-dots" id="ko-dots" aria-hidden="true"></div>
   </div>
 </div></div>
 
@@ -544,6 +559,7 @@ $("save-profile").onclick = async ()=>{
   if(error) alert(error.message); else load();
 };
 let photoObjectUrl = null;
+let placeBusy = false;
 let pickedStars = null;
 $("glass-stars").innerHTML = Array.from({length:5},()=>'<span>★<i>★</i></span>').join("");
 $("glass-foam").innerHTML = Array.from({length:8},(_,i)=>{
@@ -611,6 +627,7 @@ function resetSheet(){
   setStars(null);
   clearPhoto();
   $("place").hidden = true;
+  placeBusy = false;
 }
 function openSheet(){ $("sheet-backdrop").hidden = false; $("sheet").hidden = false; }
 function closeSheet(){ resetSheet(); $("sheet").style.transform = ""; $("sheet").hidden = true; $("sheet-backdrop").hidden = true; }
@@ -678,18 +695,58 @@ $("add").onclick = async ()=>{
   const name = $("dname").value.trim(); if(!name) return;
   const {data:{user}} = await sb.auth.getUser();
   const {data:drinks} = await sb.from("drinks").select("*").eq("user_id", user.id).order("elo",{ascending:false});
-  P = {user, name, photo:$("dphoto").files[0]||null, stars:parseFloat($("dstars").value)||null, drinks:drinks||[], lo:0, hi:(drinks||[]).length};
+  const list = drinks||[];
+  P = {user, name, photo:$("dphoto").files[0]||null, stars:parseFloat($("dstars").value)||null, drinks:list, lo:0, hi:list.length, round:0, total:list.length ? Math.ceil(Math.log2(list.length + 1)) : 0};
   ask();
 };
+function koCard(side, name, sub, photo){
+  const media = photo
+    ? `<img class="ko-photo" src="${esc(photo)}" alt="">`
+    : `<span class="ko-photo ko-placeholder" aria-hidden="true">🥤</span>`;
+  return `<button class="ko-card" type="button" data-side="${side}" aria-label="Prefer ${esc(name)}">${media}<span class="ko-name">${esc(name)}</span><span class="ko-sub">${esc(sub)}</span></button>`;
+}
 function ask(){
   if(P.lo >= P.hi) return finish();
   const mid = (P.lo + P.hi) >> 1, opp = P.drinks[mid];
+  placeBusy = false;
   $("place").hidden = false;
-  $("place").scrollIntoView({behavior:"smooth", block:"nearest"});
-  $("place-new").textContent = P.name;
-  $("place-old").textContent = opp.name;
-  $("place-new").onclick = ()=>{ P.hi = mid; ask(); };
-  $("place-old").onclick = ()=>{ P.lo = mid + 1; ask(); };
+  if(P.round === 0) $("place").scrollIntoView({behavior:"smooth", block:"nearest"});
+  $("ko-arena").innerHTML =
+    koCard("new", P.name, "New challenger", photoObjectUrl) +
+    koCard("old", opp.name, "ELO " + opp.elo, opp.photo_url) +
+    `<div class="ko-vs" aria-hidden="true">VS</div>`;
+  $("ko-dots").innerHTML = Array.from({length:P.total}, (_,i)=>
+    `<span class="ko-dot${i < Math.min(P.round, P.total) ? " on" : ""}"></span>`).join("");
+  $("ko-arena").querySelectorAll(".ko-card").forEach(card=>{
+    card.onclick = ()=>{
+      if(placeBusy) return;
+      placeBusy = true;
+      const newWins = card.dataset.side === "new";
+      const cards = $("ko-arena").querySelectorAll(".ko-card");
+      const winner = newWins ? cards[0] : cards[1];
+      const loser = newWins ? cards[1] : cards[0];
+      winner.classList.add("win");
+      loser.classList.add("ko");
+      if(navigator.vibrate) navigator.vibrate([12,40,20]);
+      const arena = $("ko-arena");
+      ["💥","⭐","🫧","💫"].forEach((glyph,k)=>{
+        const b = document.createElement("span");
+        b.className = "ko-burst";
+        b.textContent = glyph;
+        b.style.left = (loser.offsetLeft + loser.offsetWidth/2) + "px";
+        b.style.top = (loser.offsetTop + 44) + "px";
+        b.style.setProperty("--dx", ((k%2 ? 1 : -1) * (34 + k*14)) + "px");
+        b.style.setProperty("--dy", (-30 - k*12) + "px");
+        arena.appendChild(b);
+      });
+      const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      setTimeout(()=>{
+        if(newWins) P.hi = mid; else P.lo = mid + 1;
+        P.round++;
+        ask();
+      }, reduced ? 60 : 780);
+    };
+  });
 }
 async function finish(){
   $("place").hidden = true;
