@@ -49,7 +49,7 @@ async function load(){
   const {data:prof}=await sb.from("profiles").select("*").eq("id",user.id).maybeSingle();
   if(!prof){$("profile-setup").hidden=false;return;}$("profile-setup").hidden=true;
   const {data:drinks}=await sb.from("drinks").select("*").eq("user_id",user.id).order("elo",{ascending:false});
-  $("stack").innerHTML=(drinks||[]).map(d=>`<li>${d.name} — ${d.stars}★ (${d.elo})</li>`).join("");
+  $("stack").innerHTML=(drinks||[]).map(d=>`<li>${d.photo_url?`<img src="${d.photo_url}" style="width:44px;height:44px;object-fit:cover;border-radius:10px;vertical-align:middle;margin-right:10px">`:""}${d.name} — ${d.stars}★ (${d.elo})</li>`).join("");
 }
 $("save-profile").onclick=async()=>{
   const {data:{user}}=await sb.auth.getUser();
