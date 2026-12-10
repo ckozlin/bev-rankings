@@ -28,7 +28,7 @@ button{background:var(--peach);color:#fff;border:0;border-radius:12px;font-weigh
  <h2>Add a drink</h2>
  <input id="dname" placeholder="Drink name" style="width:60%;padding:10px">
  <input id="dstars" type="number" min="0" max="5" step="0.5" placeholder="★" style="width:60px;padding:10px">
- <button id="add" style="padding:10px">Add</button>
+ <button id="add" style="padding:10px">Place it</button><div id="place" hidden><p id="place-q"></p><button id="place-new" style="padding:12px;width:48%"></button> <button id="place-old" style="padding:12px;width:48%;background:var(--card);color:var(--ink);border:1px solid var(--line)"></button></div>
  <h2>Your stack</h2><ol id="stack"></ol>
  <button id="out">Sign out</button>
 </div>
@@ -56,11 +56,37 @@ $("save-profile").onclick=async()=>{
   const {error}=await sb.from("profiles").insert({id:user.id,username:$("username").value.trim().toLowerCase()});
   if(error)alert(error.message);else load();
 };
+let P=null;
 $("add").onclick=async()=>{
+  const name=$("dname").value.trim(); if(!name)return;
   const {data:{user}}=await sb.auth.getUser();
-  const {error}=await sb.from("drinks").insert({user_id:user.id,name:$("dname").value.trim(),stars:parseFloat($("dstars").value)||null});
-  if(error)alert(error.message);else load();
+  const {data:drinks}=await sb.from("drinks").select("*").eq("user_id",user.id).order("elo",{ascending:false});
+  P={user,name,stars:parseFloat($("dstars").value)||null,drinks:drinks||[],lo:0,hi:(drinks||[]).length};
+  ask();
 };
+function ask(){
+  if(P.lo>=P.hi)return finish();
+  const mid=(P.lo+P.hi)>>1, opp=P.drinks[mid];
+  $("place").hidden=false;
+  $("place-q").textContent="Which do you prefer?";
+  $("place-new").textContent=P.name;
+  $("place-old").textContent=opp.name;
+  $("place-new").onclick=()=>{P.hi=mid;ask();};
+  $("place-old").onclick=()=>{P.lo=mid+1;ask();};
+}
+async function finish(){
+  $("place").hidden=true;
+  const above=P.drinks[P.lo-1], below=P.drinks[P.lo];
+  let elo;
+  if(!above&&!below)elo=1400;
+  else if(!above)elo=below.elo+8;
+  else if(!below)elo=above.elo-8;
+  else elo=Math.round((above.elo+below.elo)/2);
+  if(above&&elo>=above.elo)elo=above.elo-1;
+  if(below&&elo<=below.elo)elo=below.elo+1;
+  const {error}=await sb.from("drinks").insert({user_id:P.user.id,name:P.name,stars:P.stars,elo});
+  if(error)alert(error.message);else{$("dname").value="";$("dstars").value="";load();}
+}
 $("out").onclick=async()=>{await sb.auth.signOut();location.reload();};
 load();
 </script></body></html>
