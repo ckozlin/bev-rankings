@@ -1,56 +1,146 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
 <title>Bev Rankings</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#FFF6EC;--card:#fff;--ink:#1C130A;--muted:#6B5D4F;--line:#F0DDC8;--peach:#FF6B1A;--mango:#FFB800;--star:#FF9E00}
-@media(prefers-color-scheme:dark){:root{--bg:#140F0B;--card:#211812;--ink:#FFF3E6;--muted:#C9B6A3;--line:#3A2A1E}}
+:root{--bg:#FFF6EC;--bg2:#FFEEDD;--card:#fff;--card2:#FFF9F2;--ink:#1C130A;--muted:#6B5D4F;--line:#F0DDC8;--peach:#FF6B1A;--mango:#FFB800;--star:#FF9E00;--shadow:0 12px 32px rgba(124,62,0,.14);color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#140F0B;--bg2:#1D140E;--card:#211812;--card2:#281D15;--ink:#FFF3E6;--muted:#C9B6A3;--line:#3A2A1E;--shadow:0 12px 32px rgba(0,0,0,.45);color-scheme:dark}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif;line-height:1.5}
-.wrap{max-width:640px;margin:0 auto;padding:24px 18px 110px}
-h1{font-size:42px;line-height:1.05;margin:0 0 6px;letter-spacing:-.02em}
-.sub{color:var(--muted);margin:0 0 24px}
-h2{font-size:24px;margin:32px 0 12px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"DM Sans",system-ui,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 18px 120px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0 18px;flex-wrap:wrap}
+.brand strong{font-family:"Bricolage Grotesque",sans-serif;font-size:18px;letter-spacing:-.02em;line-height:1}
+.brand span{display:block;font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-top:3px}
+.pill{display:inline-flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 12px;font-size:13px;font-weight:700;min-height:48px}
+.dot{width:8px;height:8px;border-radius:50%;background:#1F9D4D;flex:none}
+.hero{position:relative;overflow:hidden;background:linear-gradient(120deg,#FF6B1A,#FF8A1A,#FFB800,#FF7A29,#FF9E00);background-size:220% 220%;animation:heroShift 11s ease infinite;border-radius:28px;padding:28px 24px 0;color:#1A0E00;box-shadow:var(--shadow)}
+.hero::after{content:"";position:absolute;inset:auto -40px -70px auto;width:280px;height:280px;border-radius:50%;background:rgba(255,255,255,.22);pointer-events:none}
+@keyframes heroShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes marqueeScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulseDot{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.5);opacity:.6}}
+@keyframes eloShine{0%{transform:translateX(-120%)}60%,100%{transform:translateX(320%)}}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:700;background:rgba(255,255,255,.9);display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border-radius:999px;position:relative;z-index:1}
+.eyebrow i{width:7px;height:7px;border-radius:50%;background:#E8321E;display:block;animation:pulseDot 1.6s ease-in-out infinite}
+.hero h1{font-family:"Bricolage Grotesque",sans-serif;font-size:clamp(34px,5.4vw,56px);line-height:.95;letter-spacing:-.04em;margin:14px 0 12px;max-width:820px;position:relative;z-index:1}
+.hero h1 em{font-style:normal;background:#1C130A;color:#FFD166;padding:0 .18em;border-radius:.12em}
+.hero p{margin:0;max-width:580px;font-weight:650;font-size:16px;line-height:1.45;color:#3D2200;position:relative;z-index:1}
+.hero-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:22px;position:relative;z-index:1;animation:fadeIn .7s ease forwards}
+.stat{background:rgba(255,255,255,.92);border-radius:16px;padding:14px}
+.stat b{font-family:"Bricolage Grotesque",sans-serif;font-size:28px;line-height:1;display:block;letter-spacing:-.03em}
+.stat span{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#7A5A2E}
+.marquee{position:relative;z-index:1;margin:20px -24px 0;background:#1C130A;color:#FFD166;overflow:hidden;padding:10px 0;white-space:nowrap;min-height:42px}
+.marquee-track{display:inline-flex;align-items:center;animation:marqueeScroll 70s linear infinite;will-change:transform}
+.marquee:hover .marquee-track{animation-play-state:paused}
+.tick-item{display:inline-flex;align-items:center;gap:7px;padding-right:16px;font-family:"JetBrains Mono",monospace;font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.tick-item img{width:24px;height:24px;object-fit:contain;flex:none}
+@media(max-width:640px){.hero-stats{grid-template-columns:1fr 1fr}.hero{padding:22px 18px 0}.marquee{margin-left:-18px;margin-right:-18px}}
+@media(prefers-reduced-motion:reduce){.hero,.marquee-track,.eyebrow i{animation:none!important}}
+.section{margin-top:32px}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:14px;flex-wrap:wrap}
+.section-head h2{font-family:"Bricolage Grotesque",sans-serif;font-size:28px;letter-spacing:-.03em;line-height:1;margin:0}
+.count-badge{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:700;background:var(--card);border:1px solid var(--line);padding:7px 10px;border-radius:999px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(min-width:760px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){.grid{gap:10px}.card-media{height:180px;padding:10px}.card-media img{height:156px}.card-body{padding:11px 12px 13px}.card-body h3{font-size:16px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden;color:var(--ink);box-shadow:0 4px 16px rgba(0,0,0,.04);display:flex;flex-direction:column;min-width:0;transition:transform .15s ease}
+.card:hover{transform:translateY(-2px)}
+.card-media{display:grid;place-items:center;height:220px;background:linear-gradient(180deg,#FFF1D6,#FFF9F0);padding:14px;overflow:hidden;flex:none;font-size:56px}
+@media(prefers-color-scheme:dark){.card-media{background:linear-gradient(180deg,#332214,#211812)}}
+.card-media img{height:192px;width:auto;max-width:85%;object-fit:contain;filter:drop-shadow(0 10px 12px rgba(0,0,0,.18))}
+.card-body{padding:14px 16px 16px;min-width:0}
+.card-body h3{font-family:"Bricolage Grotesque",sans-serif;font-size:19px;line-height:1.05;letter-spacing:-.02em;margin:4px 0;overflow-wrap:break-word}
+.card-date{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.stars{color:var(--star);letter-spacing:.06em;line-height:1.4}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px 18px}
+#stack{list-style:none;padding:0;margin:0}
+.rank-row{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.rank-row:first-child{border-top:0}
+.rank-num{width:38px;height:38px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;flex:none}
+.rank-num--champ{background:linear-gradient(135deg,#FFB800,#FF8A1A);color:#1C130A;border:2px solid #1C130A;box-shadow:2px 2px 0 #1C130A}
+.rank-thumb{width:44px;height:64px;object-fit:contain;background:#FFF3DC;border-radius:10px;padding:4px;flex:none}
+@media(prefers-color-scheme:dark){.rank-thumb{background:#332214}}
+.rank-info{flex:1;min-width:0}
+.rank-info b{display:block;overflow-wrap:break-word}
+.rank-info span{font-size:13px;color:var(--muted);font-weight:600}
+.rank-side{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}
+.elo-chip{position:relative;overflow:hidden;font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;background:linear-gradient(120deg,var(--peach),#FF8A1A 45%,var(--mango));color:#1C130A;padding:6px 11px 6px 9px;border:1.5px solid #1C130A;border-radius:8px 999px 999px 8px;white-space:nowrap;display:inline-flex;align-items:center;gap:5px;box-shadow:2.5px 2.5px 0 #1C130A,0 8px 18px rgba(255,107,26,.3)}
+.elo-chip::before{content:"⚡";font-size:11px;line-height:1}
+.elo-chip::after{content:"";position:absolute;top:0;bottom:0;width:38%;left:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:eloShine 3.4s ease-in-out infinite;pointer-events:none}
+.elo-chip b{background:#1C130A;color:#FFD166;padding:1px 6px;border-radius:999px}
+.elo-chip--champ{background:#1C130A;color:#FFD166;border-color:#FFB800}
+.elo-chip--champ::before{content:"★";color:#FFB800}
+.elo-chip--champ b{background:linear-gradient(120deg,var(--peach),var(--mango));color:#1C130A}
+.elo-chip--cold{background:var(--card2);color:var(--muted);border:1.5px dashed var(--muted);box-shadow:none}
+.elo-chip--cold::before{content:"▽"}
+.elo-chip--cold b{background:var(--line);color:var(--muted)}
+@media(prefers-reduced-motion:reduce){.elo-chip::after{animation:none;display:none}}
 input,button{font:inherit;min-height:48px;font-size:16px;border-radius:14px}
 input{background:var(--card);color:var(--ink);border:1px solid var(--line);padding:10px 14px;width:100%}
 button{background:var(--peach);color:#fff;border:0;font-weight:700;cursor:pointer;padding:10px 18px}
 .ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
 .row{display:flex;gap:8px}.row>*{flex:1}
-#stack{list-style:none;padding:0;margin:0;display:grid;gap:10px}
-#stack li{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px 14px;box-shadow:0 6px 18px rgba(124,62,0,.08)}
-#stack img{width:52px;height:52px;object-fit:cover;border-radius:14px;flex:none}
-.rank{font-weight:800;color:var(--peach);width:28px;text-align:center;flex:none}
-.meta{flex:1;min-width:0}
-.name{font-weight:700}
-.stars{color:var(--star);letter-spacing:2px}
-.elo{display:inline-block;background:linear-gradient(90deg,var(--peach),var(--mango));color:#fff;font-weight:800;font-size:12px;padding:2px 8px;border-radius:999px;margin-left:6px}
-.del{flex:none;width:36px;height:36px;min-height:36px;padding:0;background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:12px}
+.del{flex:none;width:48px;height:48px;min-height:48px;padding:0;background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:12px}
+.auth-box{max-width:480px;margin:32px auto 0;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;display:grid;gap:10px;box-shadow:var(--shadow)}
+.auth-box h2{font-family:"Bricolage Grotesque",sans-serif;margin:0;letter-spacing:-.02em}
+.sub{color:var(--muted);margin:0}
 #fab{position:fixed;right:20px;bottom:24px;width:64px;height:64px;border-radius:50%;font-size:28px;box-shadow:0 12px 28px rgba(255,107,26,.45);z-index:5}
 #sheet{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--line);border-radius:24px 24px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));z-index:6;box-shadow:0 -12px 40px rgba(0,0,0,.25)}
 #sheet .inner{max-width:640px;margin:0 auto;display:grid;gap:10px}
+#sheet h2{font-family:"Bricolage Grotesque",sans-serif;margin:0;letter-spacing:-.02em}
 #place button{min-height:72px;font-size:17px}
+.empty{color:var(--muted);font-weight:600;padding:8px 0}
 </style></head><body><div class="wrap">
-<h1>Bev Rankings</h1>
-<p class="sub" id="who">Friends only. Enter your invited email for a magic link.</p>
-<div id="auth" style="display:grid;gap:10px">
+<header class="topbar">
+ <div class="brand"><strong>Bev Rankings</strong><span>Friends edition</span></div>
+ <div class="pill"><span class="dot"></span><span id="who">Friends only</span></div>
+</header>
+<section class="hero">
+ <span class="eyebrow"><i></i> Sip it. Rate it. Rank it.</span>
+ <h1>Every bev, <em>ranked.</em></h1>
+ <p id="hero-sub">Your own diary and stack, settled one matchup at a time.</p>
+ <div class="hero-stats" id="stats" hidden>
+  <div class="stat"><b id="st-count">0</b><span>Drinks logged</span></div>
+  <div class="stat"><b id="st-avg">0</b><span>Average stars</span></div>
+  <div class="stat"><b id="st-perfect">0</b><span>Perfect 5s</span></div>
+  <div class="stat"><b id="st-top">None</b><span>Top of stack</span></div>
+ </div>
+ <div class="marquee" id="ticker" hidden><div class="marquee-track" id="ticker-track"></div></div>
+</section>
+<div id="auth" class="auth-box">
+ <h2>Sign in</h2>
+ <p class="sub">Enter your invited email for a magic link.</p>
  <input id="email" type="email" placeholder="you@example.com">
  <button id="send">Send link</button>
  <p id="msg" class="sub"></p>
 </div>
 <div id="app" hidden>
- <div id="profile-setup" hidden class="row">
-  <input id="username" placeholder="username">
-  <button id="save-profile">Claim</button>
+ <div id="profile-setup" hidden class="auth-box">
+  <h2>Claim your username</h2>
+  <div class="row">
+   <input id="username" placeholder="username">
+   <button id="save-profile">Claim</button>
+  </div>
  </div>
- <h2 id="stack-h">Your stack</h2>
- <ol id="stack"></ol>
+ <section class="section" id="diary-section">
+  <div class="section-head"><h2>The diary</h2><span class="count-badge" id="diary-count"></span></div>
+  <div class="grid" id="diary"></div>
+ </section>
+ <section class="section">
+  <div class="section-head"><h2 id="stack-h">Stack rankings</h2><span class="count-badge" id="stack-count"></span></div>
+  <div class="panel"><ol id="stack"></ol></div>
+ </section>
  <p style="margin-top:28px"><button id="out" class="ghost">Sign out</button></p>
 </div>
 </div>
 <button id="fab" hidden aria-label="Add a drink">📝</button>
 <div id="sheet" hidden><div class="inner">
- <h2 style="margin:0">Add a drink</h2>
+ <h2>Add a drink</h2>
  <input id="dname" placeholder="Drink name">
  <div class="row">
   <input id="dstars" type="number" min="0" max="5" step="0.5" placeholder="Stars (0 to 5)" style="text-align:center">
@@ -69,9 +159,32 @@ button{background:var(--peach);color:#fff;border:0;font-weight:700;cursor:pointe
 <script>
 const sb=supabase.createClient("https://gzxtmdoukkajxbnltcqz.supabase.co","sb_publishable_fY347aV5F-uN2xdNn07_UQ_4xRz_UTb");
 const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const starStr=s=>s==null?"":"★".repeat(Math.floor(s))+(s%1?"½":"");
+const eloClass=(d,i)=>i===0?" elo-chip--champ":(d.elo<1200?" elo-chip--cold":"");
+const eloChip=(d,i)=>`<span class="elo-chip${eloClass(d,i)}">ELO <b>${d.elo}</b></span>`;
 function render(drinks,own){
-  $("stack").innerHTML=(drinks||[]).map((d,i)=>`<li><span class="rank">${i+1}</span>${d.photo_url?`<img src="${d.photo_url}" alt="">`:""}<span class="meta"><span class="name">${d.name}</span><br><span class="stars">${starStr(d.stars)}</span><span class="elo">ELO ${d.elo}</span></span>${own?`<button class="del" onclick="delDrink('${d.id}')" aria-label="Delete">✕</button>`:""}</li>`).join("");
+  drinks=drinks||[];
+  const rated=drinks.filter(d=>d.stars!=null);
+  $("stats").hidden=false;
+  $("st-count").textContent=drinks.length;
+  $("st-avg").textContent=rated.length?(rated.reduce((a,d)=>a+ +d.stars,0)/rated.length).toFixed(1):"0";
+  $("st-perfect").textContent=drinks.filter(d=>+d.stars===5).length;
+  $("st-top").textContent=drinks.length?drinks[0].elo:"None";
+  if(drinks.length){
+    const items=drinks.map(d=>`<span class="tick-item">${d.photo_url?`<img src="${esc(d.photo_url)}" alt="">`:""}${esc(d.name)} ${starStr(d.stars)} ELO ${d.elo}</span>`).join("");
+    $("ticker-track").innerHTML=items+items;
+    $("ticker").hidden=false;
+  }else{$("ticker").hidden=true;}
+  const diary=[...drinks].sort((a,b)=>String(b.drank_on||b.created_at||"").localeCompare(String(a.drank_on||a.created_at||"")));
+  $("diary-count").textContent=drinks.length+" logged";
+  $("stack-count").textContent=drinks.length+" ranked";
+  $("diary").innerHTML=diary.length?diary.map(d=>{
+    const i=drinks.indexOf(d);
+    const date=d.drank_on?new Date(d.drank_on+"T12:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}):"";
+    return `<article class="card"><div class="card-media">${d.photo_url?`<img src="${esc(d.photo_url)}" alt="">`:"🥤"}</div><div class="card-body"><span class="card-date">${esc(date)}</span><h3>${esc(d.name)}</h3><div class="stars">${starStr(d.stars)}</div><div style="margin-top:8px">${eloChip(d,i)}</div></div></article>`;
+  }).join(""):`<p class="empty">No drinks yet. Tap the notepad to log your first sip.</p>`;
+  $("stack").innerHTML=drinks.length?drinks.map((d,i)=>`<li class="rank-row"><span class="rank-num${i===0?" rank-num--champ":""}">${i+1}</span>${d.photo_url?`<img class="rank-thumb" src="${esc(d.photo_url)}" alt="">`:""}<span class="rank-info"><b>${esc(d.name)}</b><span class="stars">${starStr(d.stars)}</span></span><span class="rank-side">${eloChip(d,i)}</span>${own?`<button class="del" onclick="delDrink('${d.id}')" aria-label="Delete">✕</button>`:""}</li>`).join(""):`<li class="empty">Nothing ranked yet.</li>`;
 }
 $("send").onclick=async()=>{
   const email=$("email").value.trim();
@@ -85,9 +198,9 @@ async function load(){
   if(pu){
     const {data:prof}=await sb.from("profiles").select("*").eq("username",pu.toLowerCase()).maybeSingle();
     $("auth").hidden=true;$("app").hidden=false;$("out").hidden=true;
-    if(!prof){$("who").textContent="No user @"+pu;return;}
+    if(!prof){$("who").textContent="No user @"+pu;$("diary-section").hidden=true;return;}
     $("who").textContent="@"+prof.username;
-    $("stack-h").textContent="Stack";
+    $("hero-sub").textContent="The diary and stack of @"+prof.username+".";
     const {data:drinks}=await sb.from("drinks").select("*").eq("user_id",prof.id).order("elo",{ascending:false});
     render(drinks,false);return;
   }
