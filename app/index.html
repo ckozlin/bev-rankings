@@ -55,8 +55,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .glass-stage:active{cursor:grabbing}
 .glass-stage:focus-visible{outline:2px solid var(--peach);outline-offset:3px}
 .glass{position:absolute;inset:6px 10px 0;clip-path:polygon(0 0,100% 0,87% 100%,13% 100%);background:var(--card);overflow:hidden}
-.glass-liquid{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(180deg,#FFB800,#FF6B1A);transition:height .18s ease}
-.glass-surface{position:absolute;left:-12%;right:-12%;top:-7px;height:14px;border-radius:50%;background:#FFC233;animation:glass-slosh 2.2s ease-in-out infinite}
+.glass-liquid{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(180deg,var(--mango),var(--peach));transition:height .18s ease}
+.glass-surface{position:absolute;left:-12%;right:-12%;top:-7px;height:14px;border-radius:50%;background:var(--mango);animation:glass-slosh 2.2s ease-in-out infinite}
 @keyframes glass-slosh{0%,100%{transform:translateX(-3px) rotate(-1.2deg)}50%{transform:translateX(3px) rotate(1.2deg)}}
 .glass-bubble{position:absolute;bottom:-10px;border-radius:50%;background:rgba(255,255,255,.75);opacity:0;animation:glass-rise linear infinite}
 @keyframes glass-rise{to{transform:translateY(-145px)}}
@@ -93,6 +93,19 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media (prefers-reduced-motion: reduce){.ko-card.win,.ko-card.ko,.ko-burst{animation:none}.ko-card{transition:none}}
 .longpress{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:pan-y}
 .featured-media .no-photo,.card-media .no-photo{font-size:72px;line-height:1}
+.friends-panel{display:grid;gap:14px}
+.friend-chips{display:flex;flex-wrap:wrap;gap:8px}
+.friend-chip{display:inline-flex;align-items:center;min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--peach);font-weight:800;font-size:14px;text-decoration:none;max-width:100%;overflow-wrap:anywhere}
+.friend-chip:active{transform:scale(.97)}
+.friends-empty{margin:0;color:var(--muted);font-size:14px}
+.customize{display:grid;gap:12px;border-top:1px solid var(--line);padding-top:14px}
+.customize h4{margin:0;font-family:"Bricolage Grotesque",sans-serif;font-size:17px;letter-spacing:-.01em}
+.swatches{display:flex;flex-wrap:wrap;gap:10px}
+.swatch{width:48px;height:48px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
+.swatch.selected{border-color:var(--ink);box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--ink)}
+.customize .app-input{min-width:0;box-sizing:border-box}
+.customize .hint{margin:0;color:var(--muted);font-size:13px}
+.elo-chip,.card-elo{background:linear-gradient(120deg,var(--peach) 0%,var(--peach2) 45%,var(--mango) 100%)}
 footer .signout{font:inherit;font-size:13px;font-weight:700;background:none;border:0;color:var(--muted);cursor:pointer;padding:6px 0;min-height:44px}
 </style>
 </head>
@@ -192,6 +205,25 @@ footer .signout{font:inherit;font-size:13px;font-weight:700;background:none;bord
       </div>
     </section>
 
+    <section class="section panel friends-panel" id="friends-section" hidden aria-labelledby="friends-title">
+      <h3 id="friends-title" style="margin:0">Friends</h3>
+      <div class="friend-chips" id="friend-chips"></div>
+      <p class="friends-empty" id="friends-empty" hidden>No friend links yet.</p>
+      <div class="customize" id="customize" hidden>
+        <h4>Customize</h4>
+        <div>
+          <span class="sheet-label">Profile color</span>
+          <div class="swatches" id="swatches" role="radiogroup" aria-label="Profile color"></div>
+        </div>
+        <div>
+          <label class="sheet-label" for="friend-links">Friend links</label>
+          <input class="app-input" id="friend-links" placeholder="username, another_friend" autocomplete="off" autocapitalize="none" spellcheck="false">
+        </div>
+        <p class="hint">Usernames separated by commas. Up to 12.</p>
+        <button class="app-btn" id="save-customize" type="button">Save</button>
+      </div>
+    </section>
+
     <footer>
       <span id="footer-name">Bev rankings</span>
       <button type="button" class="signout" id="out" hidden>Sign out</button>
@@ -262,6 +294,9 @@ let USERNAME = null;
 let EMAIL = null;
 let ME_ID = null;
 let showingEmail = false;
+let PROFILE_ACCENT = "orange";
+let PROFILE_LINKS = [];
+let pendingAccent = "orange";
 let viewMode = "grid";
 
 function starString(rating){
@@ -511,6 +546,72 @@ $("send").onclick = async ()=>{
   $("msg").textContent = error ? error.message : "Check your inbox for the link.";
 };
 
+const PALETTES = {
+  "orange":        {label:"Orange",        peach:"#FF6B1A", peach2:"#FF8A3D", mango:"#FFB800", hero:"linear-gradient(120deg,#FF6B1A,#FF8A1A,#FFB800,#FF7A29,#FF9E00)"},
+  "grape":         {label:"Grape",         peach:"#7C3AED", peach2:"#A855F7", mango:"#C084FC", hero:"linear-gradient(120deg,#7C3AED,#9333EA,#C084FC,#8B5CF6,#A855F7)"},
+  "lime":          {label:"Lime",          peach:"#65A30D", peach2:"#84CC16", mango:"#A3E635", hero:"linear-gradient(120deg,#65A30D,#84CC16,#BEF264,#4D7C0F,#A3E635)"},
+  "berry":         {label:"Berry",         peach:"#DB2777", peach2:"#EC4899", mango:"#F472B6", hero:"linear-gradient(120deg,#DB2777,#EC4899,#F9A8D4,#BE185D,#F472B6)"},
+  "blue-raspberry":{label:"Blue raspberry",peach:"#0284C7", peach2:"#0EA5E9", mango:"#22D3EE", hero:"linear-gradient(120deg,#0284C7,#0EA5E9,#67E8F9,#0369A1,#22D3EE)"},
+  "cola":          {label:"Cola",          peach:"#B45309", peach2:"#D97706", mango:"#F59E0B", hero:"linear-gradient(120deg,#92400E,#B45309,#F59E0B,#78350F,#D97706)"}
+};
+function applyAccent(name){
+  const pal = PALETTES[name] || PALETTES.orange;
+  const root = document.documentElement.style;
+  root.setProperty("--peach", pal.peach);
+  root.setProperty("--peach2", pal.peach2);
+  root.setProperty("--mango", pal.mango);
+  const hero = document.querySelector(".hero");
+  if(hero){ hero.style.background = pal.hero; hero.style.backgroundSize = "220% 220%"; }
+}
+function validLinks(raw){
+  if(!Array.isArray(raw)) return [];
+  const out = [];
+  for(const v of raw){
+    const u = String(v || "").trim().toLowerCase().replace(/^@/, "");
+    if(/^[a-z0-9_]{2,24}$/.test(u) && !out.includes(u)) out.push(u);
+    if(out.length >= 12) break;
+  }
+  return out;
+}
+function renderSwatches(){
+  $("swatches").innerHTML = Object.entries(PALETTES).map(([name,pal]) =>
+    `<button type="button" class="swatch${name === pendingAccent ? " selected" : ""}" data-accent="${name}" role="radio" aria-checked="${name === pendingAccent}" aria-label="${esc(pal.label)}" title="${esc(pal.label)}" style="background:linear-gradient(135deg,${pal.peach},${pal.mango})"></button>`
+  ).join("");
+  $("swatches").querySelectorAll(".swatch").forEach(btn=>{
+    btn.onclick = ()=>{ pendingAccent = btn.dataset.accent; applyAccent(pendingAccent); renderSwatches(); };
+  });
+}
+function renderCustomize(prof){
+  PROFILE_ACCENT = prof && PALETTES[prof.accent] ? prof.accent : "orange";
+  PROFILE_LINKS = validLinks(prof ? prof.links : []);
+  pendingAccent = PROFILE_ACCENT;
+  applyAccent(PROFILE_ACCENT);
+  $("friend-chips").innerHTML = PROFILE_LINKS.map(u =>
+    `<a class="friend-chip" href="?u=${encodeURIComponent(u)}">@${esc(u)}</a>`).join("");
+  $("friends-empty").hidden = PROFILE_LINKS.length > 0;
+  $("customize").hidden = !OWN;
+  $("friends-section").hidden = !(PROFILE_LINKS.length || OWN);
+  if(OWN){
+    $("friend-links").value = PROFILE_LINKS.join(", ");
+    renderSwatches();
+  }
+}
+$("save-customize").onclick = async ()=>{
+  const tokens = $("friend-links").value.split(/[\s,]+/).map(t=>t.trim().toLowerCase().replace(/^@/, "")).filter(Boolean);
+  const invalid = tokens.filter(t=>!/^[a-z0-9_]{2,24}$/.test(t));
+  if(invalid.length){ alert("Not a valid username: " + invalid[0]); return; }
+  const links = [...new Set(tokens)].filter(u=>u !== USERNAME);
+  if(links.length > 12){ alert("Up to 12 friend links."); return; }
+  const btn = $("save-customize");
+  btn.disabled = true; btn.textContent = "Saving…";
+  const {error} = await sb.from("profiles").update({accent:pendingAccent, links}).eq("id", ME_ID);
+  btn.disabled = false; btn.textContent = "Save";
+  if(error){ alert(error.message); pendingAccent = PROFILE_ACCENT; applyAccent(PROFILE_ACCENT); renderSwatches(); return; }
+  PROFILE_ACCENT = pendingAccent;
+  PROFILE_LINKS = links;
+  renderCustomize({accent:PROFILE_ACCENT, links:PROFILE_LINKS});
+};
+
 async function load(){
   const pu = (new URLSearchParams(location.search).get("u") || "").toLowerCase();
   const {data:{user}} = await sb.auth.getUser();
@@ -527,6 +628,7 @@ async function load(){
       $("who").hidden = false;
       $("who-label").textContent = "No user @" + pu;
       $("who").removeAttribute("title");
+      renderCustomize(null);
       renderStats(); renderHeroExtras();
       return;
     }
@@ -535,6 +637,7 @@ async function load(){
     EMAIL = OWN ? user.email : null;
     ME_ID = OWN ? user.id : null;
     renderIdentity();
+    renderCustomize(prof);
     $("profile-setup").hidden = true;
     $("app").hidden = false;
     $("out").hidden = !OWN;
@@ -544,13 +647,14 @@ async function load(){
     renderAll();
     return;
   }
-  if(!user){ renderStats(); renderHeroExtras(); return; }
+  if(!user){ renderCustomize(null); renderStats(); renderHeroExtras(); return; }
   EMAIL = user.email;
   ME_ID = user.id;
   $("auth").hidden = true;
   if(!myProf){
     USERNAME = null;
     renderIdentity();
+    renderCustomize(null);
     $("profile-setup").hidden = false;
     renderStats(); renderHeroExtras();
     return;
@@ -559,6 +663,7 @@ async function load(){
   OWN = true;
   history.replaceState(null, "", location.pathname + "?u=" + encodeURIComponent(USERNAME));
   renderIdentity();
+  renderCustomize(myProf);
   $("profile-setup").hidden = true;
   $("app").hidden = false;
   $("out").hidden = false;
