@@ -126,6 +126,16 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .elo-chip,.card-elo{background:linear-gradient(120deg,var(--peach) 0%,var(--peach2) 45%,var(--mango) 100%)}
 footer .signout{font:inherit;font-size:13px;font-weight:700;background:none;border:0;color:var(--muted);cursor:pointer;padding:6px 0;min-height:44px}
 </style>
+<script>
+(function(){try{
+var u=new URLSearchParams(location.search).get("u"); if(!u) return; u=u.toLowerCase();
+var cached=localStorage.getItem("bev_accent_"+u);
+var P={orange:["#FF6B1A","#FF8A3D","#FFB800","linear-gradient(120deg,#FF6B1A,#FF8A1A,#FFB800,#FF7A29,#FF9E00)"],grape:["#7C3AED","#A855F7","#C084FC","linear-gradient(120deg,#7C3AED,#9333EA,#C084FC,#8B5CF6,#A855F7)"],lime:["#65A30D","#84CC16","#A3E635","linear-gradient(120deg,#65A30D,#84CC16,#BEF264,#4D7C0F,#A3E635)"],berry:["#DB2777","#EC4899","#F472B6","linear-gradient(120deg,#DB2777,#EC4899,#F9A8D4,#BE185D,#F472B6)"],"blue-raspberry":["#0284C7","#0EA5E9","#22D3EE","linear-gradient(120deg,#0284C7,#0EA5E9,#67E8F9,#0369A1,#22D3EE)"],cola:["#B45309","#D97706","#F59E0B","linear-gradient(120deg,#92400E,#B45309,#F59E0B,#78350F,#D97706)"],cherry:["#DC2626","#EF4444","#F87171","linear-gradient(120deg,#DC2626,#EF4444,#FCA5A5,#B91C1C,#F87171)"],lemon:["#CA8A04","#EAB308","#FDE047","linear-gradient(120deg,#EAB308,#FACC15,#FEF08A,#CA8A04,#FDE047)"],peach:["#F97316","#FB923C","#FDBA74","linear-gradient(120deg,#FB923C,#FDBA74,#FED7AA,#F97316,#FFEDD5)"],mint:["#059669","#10B981","#6EE7B7","linear-gradient(120deg,#059669,#10B981,#A7F3D0,#047857,#6EE7B7)"],watermelon:["#E11D48","#F43F5E","#4ADE80","linear-gradient(120deg,#E11D48,#F43F5E,#FDA4AF,#16A34A,#4ADE80)"],"cotton-candy":["#C026D3","#E879F9","#67E8F9","linear-gradient(120deg,#E879F9,#F0ABFC,#67E8F9,#C026D3,#A5F3FC)"],sunset:["#F43F5E","#FB923C","#FDE68A","linear-gradient(120deg,#F43F5E,#FB923C,#FDE68A,#E11D48,#FDBA74)"],ocean:["#0E7490","#06B6D4","#67E8F9","linear-gradient(120deg,#0E7490,#06B6D4,#A5F3FC,#155E75,#22D3EE)"],"strawberry-milk":["#F472B6","#F9A8D4","#FDE68A","linear-gradient(120deg,#F9A8D4,#FBCFE8,#FDE68A,#F472B6,#FECDD3)"],matcha:["#3F6212","#65A30D","#D9F99D","linear-gradient(120deg,#3F6212,#65A30D,#D9F99D,#365314,#A3E635)"],midnight:["#312E81","#6366F1","#A5B4FC","linear-gradient(120deg,#312E81,#6366F1,#A5B4FC,#1E1B4B,#818CF8)"],sunrise:["#EA580C","#F59E0B","#FEF3C7","linear-gradient(120deg,#EA580C,#F59E0B,#FEF3C7,#C2410C,#FCD34D)"]};
+function apply(a){var pal=P[a]||P.orange;var r=document.documentElement.style;r.setProperty("--peach",pal[0]);r.setProperty("--peach2",pal[1]);r.setProperty("--mango",pal[2]);var st=document.getElementById("pre-accent");if(!st){st=document.createElement("style");st.id="pre-accent";document.head.appendChild(st);}st.textContent=".hero{background:"+pal[3]+"!important;background-size:220% 220%!important}";}
+if(cached) apply(cached);
+fetch("https://gzxtmdoukkajxbnltcqz.supabase.co/rest/v1/profiles?username=eq."+encodeURIComponent(u)+"&select=accent",{headers:{apikey:"sb_publishable_fY347aV5F-uN2xdNn07_UQ_4xRz_UTb",Authorization:"Bearer sb_publishable_fY347aV5F-uN2xdNn07_UQ_4xRz_UTb"}}).then(function(r){return r.json();}).then(function(d){if(d&&d[0]&&d[0].accent){apply(d[0].accent);try{localStorage.setItem("bev_accent_"+u,d[0].accent);}catch(e){}}}).catch(function(){});
+}catch(e){}})();
+</script>
 </head>
 <body>
 <div class="wrap">
@@ -667,6 +677,7 @@ function renderCustomize(prof){
   PROFILE_LINKS = validLinks(prof ? prof.links : []);
   pendingAccent = PROFILE_ACCENT;
   applyAccent(PROFILE_ACCENT);
+  try{ if(prof && prof.username) localStorage.setItem("bev_accent_"+prof.username.toLowerCase(), PROFILE_ACCENT); }catch(e){}
   $("friend-chips").innerHTML = PROFILE_LINKS.map(u =>
     `<a class="friend-chip" href="?u=${encodeURIComponent(u)}">@${esc(u)}</a>`).join("");
   $("hero-friends").hidden = PROFILE_LINKS.length === 0;
