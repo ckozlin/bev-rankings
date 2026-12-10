@@ -106,7 +106,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .friends-panel{display:grid;gap:14px}
 .friend-chips{display:flex;flex-wrap:wrap;gap:8px}
 .edit-chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 8px 6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--peach);font-weight:800;font-size:14px}
-.edit-chip button{width:28px;height:28px;border-radius:50%;border:0;background:var(--card);color:var(--muted);font-size:16px;line-height:1;cursor:pointer}
+.edit-chip button{width:28px;height:28px;border-radius:50%;border:0;background:transparent;color:var(--muted);opacity:.55;display:grid;place-items:center;cursor:pointer}
+.edit-chip button:hover{opacity:1}
+.edit-chip button svg{width:15px;height:15px}
 .friend-chip{display:inline-flex;align-items:center;min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--peach);font-weight:800;font-size:14px;text-decoration:none;max-width:100%;overflow-wrap:anywhere}
 .friend-chip:active{transform:scale(.97)}
 .hero-friends{position:relative;z-index:1;margin-top:16px;display:grid;gap:8px}
@@ -667,7 +669,7 @@ function renderSwatches(){
 }
 function renderEditChips(){
   $("edit-chips").innerHTML = pendingLinks.map(u =>
-    `<span class="edit-chip">@${esc(u)}<button type="button" data-remove="${esc(u)}" aria-label="Remove ${esc(u)}">×</button></span>`).join("");
+    `<span class="edit-chip">@${esc(u)}<button type="button" data-remove="${esc(u)}" aria-label="Remove ${esc(u)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></button></span>`).join("");
   $("edit-chips").querySelectorAll("[data-remove]").forEach(btn=>{
     btn.onclick = ()=>{ pendingLinks = pendingLinks.filter(u=>u !== btn.dataset.remove); renderEditChips(); };
   });
