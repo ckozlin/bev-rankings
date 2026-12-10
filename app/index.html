@@ -126,10 +126,10 @@ footer .signout{font:inherit;font-size:13px;font-weight:700;background:none;bord
 <body>
 <div class="wrap">
   <header class="topbar">
-    <div class="brand">
+    <button type="button" class="brand" id="brand-home" aria-label="Go to my profile" style="background:none;border:0;font:inherit;color:inherit;cursor:pointer;padding:0;text-align:left">
       <div class="brand-mark" aria-hidden="true">🥤</div>
       <div><strong>Bev rankings</strong></div>
-    </div>
+    </button>
     <button type="button" class="identity" id="who" hidden><span class="dot"></span><span id="who-label"></span></button>
   </header>
 
@@ -334,6 +334,7 @@ const stashedInvite = () => { try{ return localStorage.getItem("bev_invite") || 
 let ALL = [];        // drinks sorted by ELO desc (stack order)
 let OWN = false;
 let USERNAME = null;
+let MY_USERNAME = null;
 let EMAIL = null;
 let ME_ID = null;
 let showingEmail = false;
@@ -580,6 +581,9 @@ function renderIdentity(){
   }
   $("footer-name").textContent = USERNAME ? "Bev rankings — @" + USERNAME : "Bev rankings";
 }
+$("brand-home").addEventListener("click", ()=>{
+  location.href = MY_USERNAME ? location.pathname + "?u=" + encodeURIComponent(MY_USERNAME) : location.pathname;
+});
 $("who").addEventListener("click", ()=>{
   if(USERNAME && EMAIL){ showingEmail = !showingEmail; renderIdentity(); }
 });
@@ -689,6 +693,7 @@ async function load(){
   if(user){
     const {data} = await sb.from("profiles").select("*").eq("id", user.id).maybeSingle();
     myProf = data;
+    MY_USERNAME = myProf ? myProf.username : null;
   }
   if(pu){
     const {data:prof} = await sb.from("profiles").select("*").eq("username", pu).maybeSingle();
