@@ -777,7 +777,13 @@ function ask(){
   const mid = (P.lo + P.hi) >> 1, opp = P.drinks[mid];
   placeBusy = false;
   $("place").hidden = false;
-  if(P.round === 0) $("place").scrollIntoView({behavior:"smooth", block:"nearest"});
+  if(P.round === 0){
+    if(document.activeElement) document.activeElement.blur();
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      const sheet = $("sheet"), place = $("place");
+      sheet.scrollTo({top: Math.max(0, place.offsetTop - 12), behavior:"smooth"});
+    }));
+  }
   $("ko-arena").innerHTML =
     koCard("new", P.name, "New challenger", photoObjectUrl) +
     koCard("old", opp.name, "ELO " + opp.elo, opp.photo_url) +
