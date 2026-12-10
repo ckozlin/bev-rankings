@@ -31,8 +31,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #sheet-backdrop{position:fixed;inset:0;background:rgba(20,12,4,.38);z-index:39}
 #sheet{position:fixed;left:0;right:0;bottom:0;width:100%;box-sizing:border-box;overflow-x:hidden;background:var(--card);color:var(--ink);border-top:1px solid var(--line);border-radius:28px 28px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom));z-index:40;box-shadow:0 -12px 40px rgba(0,0,0,.25);max-height:92dvh;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #sheet .inner{width:100%;max-width:560px;margin:0 auto;display:grid;gap:16px}
-.sheet-handle{width:38px;height:5px;border-radius:999px;background:var(--muted);opacity:.45;margin:2px auto 0}
-.sheet-head{display:grid;grid-template-columns:72px 1fr 72px;align-items:center;min-height:48px}
+.sheet-handle{touch-action:none;cursor:grab;width:38px;height:5px;border-radius:999px;background:var(--muted);opacity:.45;margin:2px auto 0}
+.sheet-head{touch-action:none;display:grid;grid-template-columns:72px 1fr 72px;align-items:center;min-height:48px}
 .sheet-head h2{font-family:"Bricolage Grotesque",sans-serif;font-size:22px;margin:0;letter-spacing:-.02em;text-align:center}
 .sheet-cancel{font:inherit;font-size:16px;font-weight:600;color:var(--peach);background:none;border:0;padding:0;min-height:48px;text-align:left;cursor:pointer}
 .photo-wrap{position:relative}
@@ -613,7 +613,43 @@ function resetSheet(){
   $("place").hidden = true;
 }
 function openSheet(){ $("sheet-backdrop").hidden = false; $("sheet").hidden = false; }
-function closeSheet(){ resetSheet(); $("sheet").hidden = true; $("sheet-backdrop").hidden = true; }
+function closeSheet(){ resetSheet(); $("sheet").style.transform = ""; $("sheet").hidden = true; $("sheet-backdrop").hidden = true; }
+(function(){
+  const sheet = $("sheet");
+  let startY = null, dy = 0, lastY = 0, lastT = 0, vel = 0;
+  function down(e){
+    if(e.target.closest("button")) return;
+    startY = e.clientY; dy = 0; lastY = e.clientY; lastT = performance.now(); vel = 0;
+    sheet.style.transition = "none";
+    e.currentTarget.setPointerCapture(e.pointerId);
+  }
+  function move(e){
+    if(startY === null) return;
+    dy = Math.max(0, e.clientY - startY);
+    const now = performance.now();
+    if(now > lastT) vel = (e.clientY - lastY) / (now - lastT);
+    lastY = e.clientY; lastT = now;
+    sheet.style.transform = "translateY(" + dy + "px)";
+  }
+  function up(){
+    if(startY === null) return;
+    const dismiss = dy > 90 || vel > 0.6;
+    startY = null;
+    sheet.style.transition = "transform .25s ease";
+    if(dismiss){
+      sheet.style.transform = "translateY(105%)";
+      setTimeout(closeSheet, 240);
+    } else {
+      sheet.style.transform = "";
+    }
+  }
+  document.querySelectorAll(".sheet-handle,.sheet-head").forEach(el=>{
+    el.addEventListener("pointerdown", down);
+    el.addEventListener("pointermove", move);
+    el.addEventListener("pointerup", up);
+    el.addEventListener("pointercancel", up);
+  });
+})();
 $("photo-pick").onclick = ()=> $("dphoto").click();
 $("photo-change").onclick = ()=> $("dphoto").click();
 $("photo-remove").onclick = clearPhoto;
