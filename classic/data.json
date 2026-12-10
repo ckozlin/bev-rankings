@@ -1,0 +1,663 @@
+[
+  {
+    "id": "twinings-green-tea-2026-12-08",
+    "name": "Green Tea",
+    "brand": "Twinings",
+    "fullName": "Twinings Green Tea",
+    "category": "Tea",
+    "rating": 3,
+    "date": "2026-12-08",
+    "dateLabel": "Tuesday, Dec 8, 2026",
+    "image": "images/twinings-green-tea-2026-12-08.jpg",
+    "imageAlt": "Box of Twinings Green Tea tea bags",
+    "note": "",
+    "verdict": "",
+    "tags": [
+      "Tea",
+      "Green Tea",
+      "Tea bag"
+    ],
+    "meta": [
+      {
+        "label": "Format",
+        "value": "Tea bag"
+      },
+      {
+        "label": "On the box",
+        "value": "Gently Blended for a Smooth & Refreshing Tea"
+      },
+      {
+        "label": "Category",
+        "value": "Tea"
+      }
+    ]
+  },
+  {
+    "id": "vitaminwater-zero-sugar-dragonfruit-power-c-2026-12-08",
+    "name": "Zero Sugar Dragonfruit Power-C",
+    "brand": "Vitamin Water",
+    "fullName": "Vitamin Water Zero Sugar Dragonfruit Power-C",
+    "category": "Flavored Water",
+    "rating": 3.5,
+    "date": "2026-12-08",
+    "dateLabel": "Tuesday, Dec 8, 2026",
+    "image": "images/vitaminwater-zero-sugar-dragonfruit-power-c-2026-12-08.jpg",
+    "imageAlt": "Bottle of Vitamin Water Zero Sugar Dragonfruit Power-C",
+    "note": "",
+    "verdict": "",
+    "tags": [
+      "Flavored Water",
+      "Zero Sugar",
+      "20 fl oz bottle"
+    ],
+    "meta": [
+      {
+        "label": "Format",
+        "value": "20 fl oz bottle"
+      },
+      {
+        "label": "On the label",
+        "value": "Zero Sugar · 0 calories"
+      },
+      {
+        "label": "Category",
+        "value": "Flavored Water"
+      }
+    ]
+  },
+  {
+    "id": "sierra-nevada-hazy-little-thing-2026-12-07",
+    "name": "Hazy Little Thing IPA",
+    "brand": "Sierra Nevada",
+    "fullName": "Sierra Nevada Hazy Little Thing IPA",
+    "category": "Beer",
+    "rating": 3.5,
+    "date": "2026-12-07",
+    "dateLabel": "Monday, Dec 7, 2026",
+    "image": "images/sierra-nevada-hazy-little-thing-2026-12-07.jpg",
+    "imageAlt": "Can of Sierra Nevada Hazy Little Thing IPA",
+    "note": "",
+    "verdict": "",
+    "tags": [
+      "Beer",
+      "Hazy Little Thing IPA",
+      "12 fl oz can"
+    ],
+    "meta": [
+      {
+        "label": "Format",
+        "value": "12 fl oz can"
+      },
+      {
+        "label": "On the label",
+        "value": "6.7% ABV"
+      },
+      {
+        "label": "Category",
+        "value": "Beer"
+      }
+    ]
+  },
+  {
+    "id": "coors-light-2026-12-07",
+    "name": "Coors Light",
+    "brand": "Coors",
+    "fullName": "Coors Light",
+    "category": "Beer",
+    "rating": 3,
+    "date": "2026-12-07",
+    "dateLabel": "Monday, Dec 7, 2026",
+    "image": "images/coors-light-2026-12-07.jpg",
+    "imageAlt": "Can of Coors Light beer",
+    "note": "",
+    "verdict": "",
+    "tags": [
+      "Beer",
+      "Coors Light",
+      "12 fl oz can"
+    ],
+    "meta": [
+      {
+        "label": "Format",
+        "value": "12 fl oz can"
+      },
+      {
+        "label": "On the label",
+        "value": "Cold as the Rockies"
+      },
+      {
+        "label": "Category",
+        "value": "Beer"
+      }
+    ]
+  },
+  {
+    "id": "diet-dr-pepper-2026-12-07",
+    "name": "Diet Dr Pepper",
+    "brand": "Dr Pepper",
+    "fullName": "Diet Dr Pepper",
+    "category": "Soda",
+    "rating": 4.5,
+    "date": "2026-12-07",
+    "dateLabel": "Monday, Dec 7, 2026",
+    "image": "images/diet-dr-pepper-2026-12-07.jpg",
+    "imageAlt": "12-pack of Diet Dr Pepper cans",
+    "note": "",
+    "verdict": "",
+    "tags": [
+      "Soda",
+      "Diet Dr Pepper",
+      "12 fl oz can"
+    ],
+    "meta": [
+      {
+        "label": "Format",
+        "value": "12 fl oz can"
+      },
+      {
+        "label": "On the label",
+        "value": "Diet"
+      },
+      {
+        "label": "Category",
+        "value": "Soda"
+      }
+    ]
+  },
+  {
+    "id": "great-value-strawberry-kiwi-electrolyte-mix-2026-12-07",
+    "name": "Strawberry Kiwi Electrolyte Drink Mix",
+    "brand": "Great Value",
+    "fullName": "Great Value Strawberry Kiwi Electrolyte Drink Mix",
+    "category": "Electrolyte Drink",
+    "rating": 5,
+    "date": "2026-12-07",
+    "dateLabel": "Monday, Dec 7, 2026",
+    "image": "images/great-value-strawberry-kiwi-electrolyte-mix-2026-12-07.jpg",
+    "imageAlt": "Boxes of Great Value Strawberry Kiwi Electrolyte Drink Mix",
+    "note": "",
+    "verdict": "",
+    "tags": [
+      "Electrolyte Drink",
+      "Strawberry Kiwi Electrolyte Drink Mix",
+      "10 packets"
+    ],
+    "meta": [
+      {
+        "label": "Format",
+        "value": "10 packets"
+      },
+      {
+        "label": "On the label",
+        "value": "Electrolyte Vitamin Enhanced"
+      },
+      {
+        "label": "Category",
+        "value": "Electrolyte Drink"
+      }
+    ]
+  },
+  {
+    "id": "sparkling-ice-strawberry-watermelon-2026-12-04",
+    "name": "Strawberry Watermelon",
+    "brand": "Sparkling Ice",
+    "fullName": "Sparkling Ice Strawberry Watermelon",
+    "category": "Sparkling Water",
+    "rating": 4,
+    "date": "2026-12-04",
+    "dateLabel": "Friday, Dec 4, 2026",
+    "image": "images/sparkling-ice-strawberry-watermelon-2026-12-04.jpg",
+    "imageAlt": "Bottle of Sparkling Ice Strawberry Watermelon",
+    "note": "Better than Kiwi Strawberry.",
+    "verdict": "",
+    "tags": [
+      "Sparkling Water",
+      "Strawberry Watermelon",
+      "17 fl oz bottle"
+    ],
+    "meta": [
+      {
+        "label": "Format",
+        "value": "17 fl oz bottle"
+      },
+      {
+        "label": "On the label",
+        "value": "Zero Sugar"
+      },
+      {
+        "label": "Category",
+        "value": "Sparkling Water"
+      }
+    ]
+  },
+  {
+    "id": "rationale-japanese-style-dry-2026-12-04",
+    "name": "Japanese Style Dry",
+    "brand": "Rationale Brewing",
+    "fullName": "Rationale Japanese Style Dry",
+    "category": "Beer",
+    "rating": 3.5,
+    "date": "2026-12-04",
+    "dateLabel": "Friday, Dec 4, 2026",
+    "image": "images/rationale-japanese-style-dry-2026-12-04.jpg",
+    "imageAlt": "Can of Rationale Brewing Japanese Style Dry non-alcoholic beer",
+    "note": "Very solid NA beer.",
+    "verdict": "",
+    "tags": [
+      "Beer",
+      "Japanese Style Dry",
+      "Non-alcoholic",
+      "12 fl oz can"
+    ],
+    "meta": [
+      {
+        "label": "Format",
+        "value": "12 fl oz can"
+      },
+      {
+        "label": "On the label",
+        "value": "Non-Alcoholic · Less than 0.5% ABV"
+      },
+      {
+        "label": "Category",
+        "value": "Beer"
+      }
+    ]
+  },
+  {
+    "id": "office-ice-water-2026-12-02",
+    "name": "Ice Water",
+    "brand": "Owala",
+    "fullName": "Office Ice Water",
+    "category": "Water",
+    "rating": 3.5,
+    "date": "2026-12-02",
+    "dateLabel": "Wednesday, Dec 2, 2026",
+    "image": "images/office-ice-water-2026-12-02.jpg",
+    "imageAlt": "Grey Owala water bottle held in an office",
+    "note": "I like the pebble ice. Water pours slowly. Owala is good sipping.",
+    "verdict": "",
+    "tags": [
+      "Water",
+      "Pebble ice",
+      "Owala bottle"
+    ],
+    "meta": [
+      {
+        "label": "Format",
+        "value": "Owala bottle"
+      },
+      {
+        "label": "Ice",
+        "value": "Pebble ice"
+      },
+      {
+        "label": "Category",
+        "value": "Water"
+      }
+    ]
+  },
+  {
+    "id": "sparkling-ice-lemon-lime-2026-12-02",
+    "name": "Lemon Lime",
+    "brand": "Sparkling Ice",
+    "fullName": "Sparkling Ice Lemon Lime",
+    "category": "Sparkling Water",
+    "rating": 3.5,
+    "date": "2026-12-02",
+    "dateLabel": "Wednesday, Dec 2, 2026",
+    "image": "images/sparkling-ice-lemon-lime-2026-12-02.jpg",
+    "imageAlt": "Bottle of Sparkling Ice Lemon Lime",
+    "note": "",
+    "verdict": "",
+    "tags": [
+      "Sparkling Water",
+      "Lemon Lime",
+      "17 fl oz bottle"
+    ],
+    "meta": [
+      {
+        "label": "Format",
+        "value": "17 fl oz bottle"
+      },
+      {
+        "label": "On the label",
+        "value": "Zero Sugar"
+      },
+      {
+        "label": "Category",
+        "value": "Sparkling Water"
+      }
+    ]
+  },
+  {
+    "id": "bud-light-next-2026-12-01",
+    "name": "Next",
+    "brand": "Bud Light",
+    "fullName": "Bud Light Next",
+    "category": "Beer",
+    "rating": 0.5,
+    "date": "2026-12-01",
+    "dateLabel": "Tuesday, Dec 1, 2026",
+    "image": "images/bud-light-next-2026-12-01.png",
+    "imageAlt": "Can of Bud Light Next",
+    "note": "",
+    "verdict": "",
+    "tags": [
+      "Beer",
+      "Next",
+      "12 fl oz can"
+    ],
+    "meta": [
+      {
+        "label": "Format",
+        "value": "12 fl oz can"
+      },
+      {
+        "label": "On the label",
+        "value": "Zero Carbs · 80 calories"
+      },
+      {
+        "label": "Category",
+        "value": "Beer"
+      }
+    ]
+  },
+  {
+    "id": "v8-energy-peach-mango-2026-11-28",
+    "name": "Peach Mango",
+    "brand": "V8 Energy",
+    "fullName": "V8 Energy Peach Mango",
+    "category": "Energy",
+    "rating": 5,
+    "date": "2026-11-28",
+    "dateLabel": "Saturday, Nov 28, 2026",
+    "image": "images/v8-energy-peach-mango-2026-11-28.png",
+    "imageAlt": "Can of V8 Energy Peach Mango",
+    "note": "",
+    "verdict": "",
+    "tags": [
+      "Energy",
+      "Peach Mango",
+      "8 fl oz can"
+    ],
+    "meta": [
+      {
+        "label": "Format",
+        "value": "8 fl oz can"
+      },
+      {
+        "label": "On the can",
+        "value": "50 calories"
+      },
+      {
+        "label": "Category",
+        "value": "Energy"
+      }
+    ]
+  },
+  {
+    "id": "yuengling-traditional-lager-2026-11-28",
+    "name": "Traditional Lager",
+    "brand": "Yuengling",
+    "fullName": "Yuengling Traditional Lager",
+    "category": "Beer",
+    "rating": 4,
+    "date": "2026-11-28",
+    "dateLabel": "Saturday, Nov 28, 2026",
+    "image": "images/yuengling-traditional-lager-2026-11-28.png",
+    "imageAlt": "Bottle of Yuengling Traditional Lager",
+    "note": "",
+    "verdict": "",
+    "tags": [
+      "Beer",
+      "Traditional Lager",
+      "12 fl oz bottle"
+    ],
+    "meta": [
+      {
+        "label": "Format",
+        "value": "12 fl oz bottle"
+      },
+      {
+        "label": "On the label",
+        "value": "Original Amber Beer"
+      },
+      {
+        "label": "Category",
+        "value": "Beer"
+      }
+    ]
+  },
+  {
+    "id": "sparkling-ice-black-raspberry-2026-11-28",
+    "name": "Black Raspberry",
+    "brand": "Sparkling Ice",
+    "fullName": "Sparkling Ice Black Raspberry",
+    "category": "Sparkling Water",
+    "rating": 5,
+    "date": "2026-11-28",
+    "dateLabel": "Saturday, Nov 28, 2026",
+    "image": "images/sparkling-ice-black-raspberry-2026-11-28.png",
+    "imageAlt": "Bottle of Sparkling Ice Black Raspberry",
+    "note": "",
+    "verdict": "",
+    "tags": [
+      "Sparkling Water",
+      "Black Raspberry",
+      "17 fl oz bottle"
+    ],
+    "meta": [
+      {
+        "label": "Format",
+        "value": "17 fl oz bottle"
+      },
+      {
+        "label": "On the label",
+        "value": "Zero Sugar"
+      },
+      {
+        "label": "Category",
+        "value": "Sparkling Water"
+      }
+    ]
+  },
+  {
+    "id": "sparkling-ice-orange-mango-2026-11-28",
+    "name": "Orange Mango",
+    "brand": "Sparkling Ice",
+    "fullName": "Sparkling Ice Orange Mango",
+    "category": "Sparkling Water",
+    "rating": 5,
+    "date": "2026-11-28",
+    "dateLabel": "Saturday, Nov 28, 2026",
+    "image": "images/sparkling-ice-orange-mango-2026-11-28.png",
+    "imageAlt": "Bottle of Sparkling Ice Orange Mango",
+    "note": "",
+    "verdict": "",
+    "tags": [
+      "Sparkling Water",
+      "Orange Mango",
+      "17 fl oz bottle"
+    ],
+    "meta": [
+      {
+        "label": "Format",
+        "value": "17 fl oz bottle"
+      },
+      {
+        "label": "On the label",
+        "value": "Zero Calories"
+      },
+      {
+        "label": "Category",
+        "value": "Sparkling Water"
+      }
+    ]
+  },
+  {
+    "id": "sparkling-ice-kiwi-strawberry-2026-11-28",
+    "name": "Kiwi Strawberry",
+    "brand": "Sparkling Ice",
+    "fullName": "Sparkling Ice Kiwi Strawberry",
+    "category": "Sparkling Water",
+    "rating": 4,
+    "date": "2026-11-28",
+    "dateLabel": "Saturday, Nov 28, 2026",
+    "image": "images/sparkling-ice-kiwi-strawberry-2026-11-28.png",
+    "imageAlt": "Bottle of Sparkling Ice Kiwi Strawberry",
+    "note": "",
+    "verdict": "",
+    "tags": [
+      "Sparkling Water",
+      "Kiwi Strawberry",
+      "17 fl oz bottle"
+    ],
+    "meta": [
+      {
+        "label": "Format",
+        "value": "17 fl oz bottle"
+      },
+      {
+        "label": "On the label",
+        "value": "Zero Sugar"
+      },
+      {
+        "label": "Category",
+        "value": "Sparkling Water"
+      }
+    ]
+  },
+  {
+    "id": "sparkling-ice-cherry-limeade-2026-11-28",
+    "name": "Cherry Limeade",
+    "brand": "Sparkling Ice",
+    "fullName": "Sparkling Ice Cherry Limeade",
+    "category": "Sparkling Water",
+    "rating": 4,
+    "date": "2026-11-28",
+    "dateLabel": "Saturday, Nov 28, 2026",
+    "image": "images/sparkling-ice-cherry-limeade-2026-11-28.png",
+    "imageAlt": "Bottle of Sparkling Ice Cherry Limeade",
+    "note": "",
+    "verdict": "",
+    "tags": [
+      "Sparkling Water",
+      "Cherry Limeade",
+      "17 fl oz bottle"
+    ],
+    "meta": [
+      {
+        "label": "Format",
+        "value": "17 fl oz bottle"
+      },
+      {
+        "label": "On the label",
+        "value": "Zero Sugar"
+      },
+      {
+        "label": "Category",
+        "value": "Sparkling Water"
+      }
+    ]
+  },
+  {
+    "id": "twinings-chai-2026-12-01",
+    "name": "Chai",
+    "brand": "Twinings",
+    "fullName": "Twinings Chai",
+    "category": "Tea",
+    "rating": 4,
+    "date": "2026-12-01",
+    "dateLabel": "Tuesday, Dec 1, 2026",
+    "image": "images/twinings-chai-2026-12-01.png",
+    "imageAlt": "Box of Twinings Chai tea bags",
+    "note": "1 yellow Splenda packet",
+    "verdict": "",
+    "tags": [
+      "Tea",
+      "Chai",
+      "Tea bag"
+    ],
+    "meta": [
+      {
+        "label": "Format",
+        "value": "Tea bag"
+      },
+      {
+        "label": "On the box",
+        "value": "Richly Blended with Warm Spices"
+      },
+      {
+        "label": "Category",
+        "value": "Tea"
+      }
+    ]
+  },
+  {
+    "id": "coke-zero-cherry-2026-12-01",
+    "name": "Cherry Zero Sugar",
+    "brand": "Coca-Cola",
+    "fullName": "Coca-Cola Zero Sugar Cherry",
+    "category": "Soda",
+    "rating": 3.5,
+    "date": "2026-12-01",
+    "dateLabel": "Tuesday, Dec 1, 2026",
+    "image": "images/coke-zero-cherry-2026-12-01.png",
+    "imageAlt": "20 fl oz bottle of Coca-Cola Zero Sugar Cherry",
+    "note": "Tastes good but gave me a headache",
+    "verdict": "",
+    "tags": [
+      "Soda",
+      "Cherry",
+      "20 fl oz bottle"
+    ],
+    "meta": [
+      {
+        "label": "Format",
+        "value": "20 fl oz bottle"
+      },
+      {
+        "label": "On the label",
+        "value": "Zero Sugar · 0 calories per bottle"
+      },
+      {
+        "label": "Category",
+        "value": "Soda"
+      }
+    ]
+  },
+  {
+    "id": "fresca-citrus-2026-12-01",
+    "name": "Citrus",
+    "brand": "Fresca",
+    "fullName": "Fresca Citrus",
+    "category": "Soda",
+    "rating": 5,
+    "date": "2026-12-01",
+    "dateLabel": "Tuesday, Dec 1, 2026",
+    "image": "images/fresca-citrus-2026-12-01.png",
+    "imageAlt": "Can of Fresca Citrus sparkling soda water with a grapefruit",
+    "note": "",
+    "verdict": "",
+    "tags": [
+      "Soda",
+      "Citrus",
+      "12 fl oz can"
+    ],
+    "meta": [
+      {
+        "label": "Format",
+        "value": "12 fl oz can"
+      },
+      {
+        "label": "On the label",
+        "value": "Zero Sugar"
+      },
+      {
+        "label": "Category",
+        "value": "Soda"
+      }
+    ]
+  }
+]
