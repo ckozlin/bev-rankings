@@ -13,9 +13,14 @@
 <style>
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-.marquee{padding:10px 0}
-.marquee-track span{font-size:12.5px;line-height:1.4}
-.tick-item img{width:24px;height:24px}
+.marquee{box-sizing:border-box;height:44px;padding:10px 0;overflow:hidden;white-space:nowrap;line-height:1}
+@keyframes marqueeScroll3d{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+.marquee-track{display:flex;width:max-content;max-width:none;flex-wrap:nowrap;white-space:nowrap;align-items:center;height:24px;animation-name:marqueeScroll3d;animation-timing-function:linear;animation-iteration-count:infinite;will-change:transform;transform:translate3d(0,0,0)}
+.marquee-track>.tick-half{display:inline-flex;flex:none;align-items:center;white-space:nowrap}
+.marquee-track span{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;line-height:24px;white-space:nowrap}
+.tick-item{flex:none;white-space:nowrap}
+.tick-sep{flex:none;white-space:nowrap}
+.tick-item img{flex:none;width:24px;height:24px;object-fit:contain;display:block}
 .wrap{padding-bottom:120px}
 .identity{display:inline-flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font:inherit;font-size:13px;font-weight:700;color:var(--ink);min-height:44px;cursor:pointer}
 .identity .dot{width:8px;height:8px;border-radius:50%;background:var(--leaf);flex:none}
@@ -97,6 +102,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .friend-chips{display:flex;flex-wrap:wrap;gap:8px}
 .friend-chip{display:inline-flex;align-items:center;min-height:40px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card2);color:var(--peach);font-weight:800;font-size:14px;text-decoration:none;max-width:100%;overflow-wrap:anywhere}
 .friend-chip:active{transform:scale(.97)}
+.hero-friends{position:relative;z-index:1;margin-top:16px;display:grid;gap:8px}
+.hero-friends-label{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:rgba(26,14,0,.72)}
+.hero-chips{gap:7px}
+.hero-chips .friend-chip{min-height:36px;padding:6px 12px;background:rgba(28,19,10,.85);border-color:rgba(255,255,255,.2);color:#FFD166;font-size:13px}
 .friends-empty{margin:0;color:var(--muted);font-size:14px}
 .customize{display:grid;gap:12px;border-top:1px solid var(--line);padding-top:14px}
 .customize h4{margin:0;font-family:"Bricolage Grotesque",sans-serif;font-size:17px;letter-spacing:-.01em}
@@ -127,6 +136,10 @@ footer .signout{font:inherit;font-size:13px;font-weight:700;background:none;bord
       <span class="eyebrow"><i aria-hidden="true"></i> Now tasting — no sip goes unscored</span>
       <h1 id="hero-title"><span class="line">Sip it. Rate it. Rank it.</span><span class="line">Log it. Tag it. Snap it.</span><span class="line">Share it. Argue it.</span><span class="line">Defend it. <em>Regret it.</em></span><span class="line">Re-rate it. Forget it.</span><span class="line">Remember it. Chug it.</span><span class="line"><span class="shine">Sip it again.</span></span></h1>
       <div class="hero-stats" id="heroStats"></div>
+      <div class="hero-friends" id="hero-friends" hidden>
+        <span class="hero-friends-label">Friends</span>
+        <div class="friend-chips hero-chips" id="friend-chips"></div>
+      </div>
     </div>
     <div class="marquee" aria-hidden="true"><div class="marquee-track" id="marqueeTrack"></div></div>
   </section>
@@ -206,9 +219,12 @@ footer .signout{font:inherit;font-size:13px;font-weight:700;background:none;bord
     </section>
 
     <section class="section panel friends-panel" id="friends-section" hidden aria-labelledby="friends-title">
-      <h3 id="friends-title" style="margin:0">Friends</h3>
-      <div class="friend-chips" id="friend-chips"></div>
-      <p class="friends-empty" id="friends-empty" hidden>No friend links yet.</p>
+      <div class="panel-head">
+        <h3 id="friends-title">Friends</h3>
+        <button type="button" class="collapse-btn" id="friendsToggle" aria-expanded="false" aria-controls="friendsBody"><span class="collapse-label">Show</span><span class="chev" aria-hidden="true">▾</span></button>
+      </div>
+      <div class="collapse-body" id="friendsBody" hidden>
+      <p class="friends-empty" id="friends-empty" hidden>No friend links yet. Add usernames below and they show above the ticker.</p>
       <div class="customize" id="customize" hidden>
         <h4>Customize</h4>
         <div>
@@ -221,6 +237,7 @@ footer .signout{font:inherit;font-size:13px;font-weight:700;background:none;bord
         </div>
         <p class="hint">Usernames separated by commas. Up to 12.</p>
         <button class="app-btn" id="save-customize" type="button">Save</button>
+      </div>
       </div>
     </section>
 
@@ -365,7 +382,7 @@ function renderHeroExtras(){
   const track = $("marqueeTrack");
   const sorted = [...ALL].sort((a,b)=> (+b.stars||0)-(+a.stars||0) || dateOf(b).localeCompare(dateOf(a)));
   const items = sorted.map(d=>`<span class="tick-item">${d.photo_url?`<img src="${esc(d.photo_url)}" alt="">`:""}${esc(d.name)} ${starString(d.stars)} · ELO ${d.elo}</span><span class="tick-sep" aria-hidden="true">✦</span>`).join("");
-  track.innerHTML = `<span>${items}</span><span>${items}</span>`;
+  track.innerHTML = `<span class="tick-half">${items}</span><span class="tick-half" aria-hidden="true">${items}</span>`;
   track.style.animationDuration = Math.max(sorted.length,1) * 7.8 + "s";
 }
 function renderFeatured(){
@@ -511,6 +528,8 @@ function expandDiary(){ setSectionCollapsed(diaryToggleEl, diaryBodyEl, false); 
 function expandRankings(){ setSectionCollapsed(rankToggleEl, rankBodyEl, false); }
 diaryToggleEl.addEventListener("click", ()=> setSectionCollapsed(diaryToggleEl, diaryBodyEl, !diaryBodyEl.hidden));
 rankToggleEl.addEventListener("click", ()=> setSectionCollapsed(rankToggleEl, rankBodyEl, !rankBodyEl.hidden));
+const friendsToggleEl = $("friendsToggle"), friendsBodyEl = $("friendsBody");
+friendsToggleEl.addEventListener("click", ()=> setSectionCollapsed(friendsToggleEl, friendsBodyEl, !friendsBodyEl.hidden));
 
 $("searchInput").addEventListener("input", ()=>{ expandRankings(); expandDiary(); renderRankings(); renderDiary(); });
 $("sortSelect").addEventListener("change", ()=>{ expandDiary(); renderDiary(); });
@@ -588,9 +607,10 @@ function renderCustomize(prof){
   applyAccent(PROFILE_ACCENT);
   $("friend-chips").innerHTML = PROFILE_LINKS.map(u =>
     `<a class="friend-chip" href="?u=${encodeURIComponent(u)}">@${esc(u)}</a>`).join("");
+  $("hero-friends").hidden = PROFILE_LINKS.length === 0;
   $("friends-empty").hidden = PROFILE_LINKS.length > 0;
   $("customize").hidden = !OWN;
-  $("friends-section").hidden = !(PROFILE_LINKS.length || OWN);
+  $("friends-section").hidden = !OWN;
   if(OWN){
     $("friend-links").value = PROFILE_LINKS.join(", ");
     renderSwatches();
