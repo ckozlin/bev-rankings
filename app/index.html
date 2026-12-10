@@ -161,6 +161,7 @@ footer .signout{font:inherit;font-size:13px;font-weight:700;background:none;bord
       <input class="app-input" id="username" placeholder="username" autocomplete="username">
       <button class="app-btn" id="save-profile" type="button">Claim</button>
     </div>
+    <input class="app-input" id="invite-code" placeholder="Invite code or link (if you have one)" autocomplete="off" autocapitalize="none" spellcheck="false" style="margin-top:10px">
     <p class="sub" id="claim-msg"></p>
   </section>
 
@@ -586,7 +587,7 @@ $("send").onclick = async ()=>{
     const {data:invited} = await sb.rpc("is_invited",{check_email:email});
     if(!invited){ $("msg").textContent = "That email isn't invited yet."; return; }
   }
-  const {error} = await sb.auth.signInWithOtp({email, options:{emailRedirectTo: location.origin + location.pathname}});
+  const {error} = await sb.auth.signInWithOtp({email, options:{emailRedirectTo: location.origin + location.pathname + (stashedInvite() ? "?invite=" + encodeURIComponent(stashedInvite()) : "")}});
   $("msg").textContent = error ? error.message : "Check your inbox for the link.";
 };
 
@@ -715,7 +716,7 @@ async function load(){
     USERNAME = null;
     renderIdentity();
     renderCustomize(null);
-    $("profile-setup").hidden = false;
+    $("profile-setup").hidden = false; if(stashedInvite() && !$("invite-code").value) $("invite-code").value = stashedInvite();
     renderStats(); renderHeroExtras();
     return;
   }
@@ -737,7 +738,8 @@ $("save-profile").onclick = async ()=>{
   const {data:{user}} = await sb.auth.getUser();
   if(!user){ $("claim-msg").textContent = "Sign in first, then claim your username."; return; }
   let {data:invited} = await sb.rpc("is_invited",{check_email:user.email});
-  const code = stashedInvite();
+  let code = ($("invite-code").value || "").trim() || stashedInvite();
+  const m = code.match(/invite=([^&\s]+)/); if(m) code = decodeURIComponent(m[1]);
   if(!invited && code){
     const {error:redeemError} = await sb.rpc("redeem_invite",{code});
     if(!redeemError){
