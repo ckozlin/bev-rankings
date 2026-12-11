@@ -1,0 +1,31 @@
+name: smoke
+on:
+  push:
+    branches: [main]
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: unit tests
+        run: node --test tests/
+      - name: wait for Pages
+        run: |
+          for i in $(seq 1 20); do
+            code=$(curl -s -o /dev/null -w "%{http_code}" "https://bevrankings.com/?cb=$GITHUB_SHA")
+            [ "$code" = "200" ] && break
+            sleep 15
+          done
+      - name: assets return 200
+        run: |
+          for u in / /styles.css /favicon.ico /apple-touch-icon.png /data.json /images/fresca-citrus-2026-12-01.png /classic/; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" "https://bevrankings.com$u")
+            echo "$u -> $code"
+            [ "$code" = "200" ] || exit 1
+          done
+      - name: live page has required markers
+        run: |
+          body=$(curl -s "https://bevrankings.com/?cb=$GITHUB_SHA")
+          for m in "compressPhoto" "sip-signal" "supabase" "BevLogic"; do
+            echo "$body" | grep -q "$m" || { echo "missing marker: $m"; exit 1; }
+          done
