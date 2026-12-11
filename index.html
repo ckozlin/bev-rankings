@@ -14,6 +14,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="logic.js"></script>
 <style>
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
@@ -1122,13 +1123,7 @@ async function finish(){
   $("add").disabled = true;
   $("add").textContent = "Placing…";
   const above = P.drinks[P.lo-1], below = P.drinks[P.lo];
-  let elo;
-  if(!above && !below) elo = 1400;
-  else if(!above) elo = below.elo + 8;
-  else if(!below) elo = above.elo - 8;
-  else elo = Math.round((above.elo + below.elo) / 2);
-  if(above && elo >= above.elo) elo = above.elo - 1;
-  if(below && elo <= below.elo) elo = below.elo + 1;
+  const elo = BevLogic.computeElo(above, below);
   let photo_url = null;
   if(P.photo){
     const photoFile = await compressPhoto(P.photo);
