@@ -1,0 +1,695 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>Godmode — Bev Rankings</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * { box-sizing: border-box; }
+      :root {
+        --bg: #faf2e4;
+        --card: #fffdf8;
+        --ink: #241407;
+        --ink-soft: #6f5a43;
+        --line: #ecdcc0;
+        --orange: #f26d1d;
+        --orange-dark: #d3540a;
+        --orange-tint: #fdeeda;
+        --dark: #1d1206;
+        --yellow: #ffd23f;
+        --green: #1d9e5f;
+      }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "DM Sans", system-ui, sans-serif;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button { font: inherit; cursor: pointer; }
+      button:focus-visible, a:focus-visible {
+        outline: 3px solid var(--orange);
+        outline-offset: 2px;
+      }
+
+      .wrap { max-width: 880px; margin: 0 auto; padding: 20px 16px 56px; }
+
+      /* ---- App chrome ---- */
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 4px 2px 18px;
+      }
+      .wordmark {
+        font-family: "Bricolage Grotesque", sans-serif;
+        font-weight: 800;
+        font-size: 19px;
+        letter-spacing: -0.01em;
+        color: var(--ink);
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        min-height: 36px;
+      }
+      .wordmark .cup {
+        width: 30px; height: 30px;
+        border-radius: 9px;
+        background: linear-gradient(140deg, #ffb03a, var(--orange) 60%, #e04e8f);
+        border: 2px solid var(--ink);
+        display: grid;
+        place-items: center;
+        flex: none;
+      }
+      .wordmark .cup svg { width: 17px; height: 17px; }
+      .whoami {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 7px 14px;
+        font-weight: 700;
+        font-size: 14px;
+      }
+      .whoami .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); flex: none; }
+
+      /* ---- Hero ---- */
+      .hero {
+        background: linear-gradient(135deg, #ff9a3d 0%, var(--orange) 55%, #e04e8f 130%);
+        border-radius: 24px;
+        padding: 30px 28px 0;
+        overflow: hidden;
+        box-shadow: 0 14px 34px rgba(211, 84, 10, 0.22);
+      }
+      .hero .kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--card);
+        border-radius: 999px;
+        padding: 6px 14px;
+        font-family: "DM Mono", monospace;
+        font-size: 11.5px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+      .hero .kicker .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--orange); }
+      .hero h1 {
+        font-family: "Bricolage Grotesque", sans-serif;
+        font-weight: 800;
+        font-size: clamp(44px, 9vw, 72px);
+        line-height: 0.98;
+        letter-spacing: -0.02em;
+        margin: 16px 0 8px;
+        color: var(--dark);
+      }
+      .hero h1 .hl {
+        background: var(--dark);
+        color: var(--yellow);
+        border-radius: 10px;
+        padding: 0 12px;
+        box-decoration-break: clone;
+        -webkit-box-decoration-break: clone;
+      }
+      .hero p {
+        margin: 0 0 24px;
+        font-size: 17px;
+        font-weight: 500;
+        color: #3d2005;
+        max-width: 46ch;
+      }
+      .ticker {
+        margin: 0 -28px;
+        background: var(--dark);
+        color: var(--yellow);
+        font-family: "DM Mono", monospace;
+        font-size: 12.5px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        padding: 10px 0;
+        overflow: hidden;
+        white-space: nowrap;
+      }
+      .ticker .track { display: inline-block; animation: tick 28s linear infinite; }
+      .ticker .track span { padding-right: 8px; }
+      @keyframes tick { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+      @media (prefers-reduced-motion: reduce) {
+        .ticker .track { animation: none; }
+      }
+
+      /* ---- Stats ---- */
+      .stats {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+        margin: 22px 0 8px;
+      }
+      .stat {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 18px 20px 14px;
+      }
+      .stat .num {
+        font-family: "Bricolage Grotesque", sans-serif;
+        font-weight: 800;
+        font-size: clamp(34px, 7vw, 46px);
+        line-height: 1;
+      }
+      .stat .label {
+        margin-top: 6px;
+        font-family: "DM Mono", monospace;
+        font-size: 11.5px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--ink-soft);
+      }
+
+      .table-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin: 26px 2px 12px;
+      }
+      .table-head h2 {
+        font-family: "Bricolage Grotesque", sans-serif;
+        font-weight: 800;
+        font-size: 26px;
+        margin: 0;
+        letter-spacing: -0.01em;
+      }
+      .table-head .meta {
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 13.5px;
+        color: var(--ink-soft);
+      }
+      .linkbtn {
+        min-height: 36px;
+        padding: 6px 4px;
+        border: none;
+        background: none;
+        color: var(--orange-dark);
+        font-weight: 700;
+        font-size: 14px;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+
+      /* ---- Table ---- */
+      .table-card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        overflow: hidden;
+      }
+      table { width: 100%; border-collapse: collapse; }
+      thead th {
+        text-align: left;
+        font-family: "DM Mono", monospace;
+        font-weight: 500;
+        font-size: 11.5px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--ink-soft);
+        padding: 14px 18px 10px;
+        border-bottom: 1px solid var(--line);
+      }
+      tbody td {
+        padding: 14px 18px;
+        border-bottom: 1px solid #f4e8d2;
+        vertical-align: middle;
+        font-size: 15.5px;
+      }
+      tbody tr:last-child td { border-bottom: none; }
+      tbody tr.me { background: var(--orange-tint); }
+      td.rank {
+        font-family: "DM Mono", monospace;
+        color: var(--ink-soft);
+        width: 44px;
+      }
+      td.user a {
+        color: var(--ink);
+        font-weight: 700;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 36px;
+        overflow-wrap: anywhere;
+      }
+      td.user a:hover { color: var(--orange-dark); text-decoration: underline; text-underline-offset: 3px; }
+      .you-pill {
+        background: var(--dark);
+        color: var(--yellow);
+        font-family: "DM Mono", monospace;
+        font-size: 10.5px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        border-radius: 999px;
+        padding: 3px 9px;
+        flex: none;
+      }
+      td.count {
+        font-family: "Bricolage Grotesque", sans-serif;
+        font-weight: 800;
+        font-size: 20px;
+      }
+      td.joined { color: var(--ink-soft); white-space: nowrap; }
+      td.top .drink { font-weight: 500; overflow-wrap: anywhere; }
+      .elo-chip {
+        display: inline-block;
+        margin-left: 8px;
+        background: var(--orange-tint);
+        color: var(--orange-dark);
+        font-family: "DM Mono", monospace;
+        font-size: 11.5px;
+        border-radius: 999px;
+        padding: 2px 9px;
+        white-space: nowrap;
+        vertical-align: 1px;
+      }
+      td.top .none { color: var(--ink-soft); }
+
+      .empty, .loadnote {
+        padding: 34px 22px;
+        text-align: center;
+        color: var(--ink-soft);
+        font-size: 15.5px;
+      }
+      .footrow {
+        margin-top: 16px;
+        font-size: 13.5px;
+        color: var(--ink-soft);
+      }
+
+      /* ---- Sign-in gate ---- */
+      .gate { padding: 28px 22px; }
+      .gate h2 {
+        font-family: "Bricolage Grotesque", sans-serif;
+        font-weight: 800;
+        font-size: 24px;
+        margin: 0 0 8px;
+      }
+      .gate p { margin: 0 0 16px; color: var(--ink-soft); font-size: 15.5px; }
+      .gm-input {
+        width: 100%;
+        min-height: 48px;
+        padding: 10px 14px;
+        border: 2px solid var(--ink);
+        border-radius: 12px;
+        font: inherit;
+        font-size: 16px;
+        background: #fff;
+        margin-bottom: 10px;
+      }
+      .gm-btn {
+        width: 100%;
+        min-height: 48px;
+        border: 2px solid var(--ink);
+        border-radius: 12px;
+        background: var(--orange);
+        color: #fff;
+        font-weight: 700;
+        font-size: 16px;
+        margin-bottom: 10px;
+      }
+      .gm-btn.secondary { background: var(--card); color: var(--ink); }
+      .gm-msg { min-height: 20px; font-size: 14px; color: var(--ink-soft); margin: 4px 0 0; }
+
+      @media (max-width: 640px) {
+        .hero { padding: 24px 20px 0; border-radius: 20px; }
+        .ticker { margin: 0 -20px; }
+        thead { display: none; }
+        table, tbody, tr, td { display: block; }
+        tbody tr {
+          padding: 12px 16px 14px;
+          border-bottom: 1px solid #f4e8d2;
+          position: relative;
+        }
+        tbody tr:last-child { border-bottom: none; }
+        tbody td { border-bottom: none; padding: 2px 0; }
+        td.rank {
+          position: absolute;
+          top: 16px;
+          right: 16px;
+          width: auto;
+          font-size: 13px;
+        }
+        td.user a { font-size: 17px; padding-right: 40px; }
+        td.count { display: inline-block; font-size: 17px; }
+        td.count::after {
+          content: " drinks ranked";
+          font-family: "DM Sans", sans-serif;
+          font-weight: 400;
+          font-size: 14px;
+          color: var(--ink-soft);
+        }
+        td.joined { display: inline-block; margin-left: 10px; font-size: 14px; }
+        td.joined::before { content: "· joined "; }
+        td.top { margin-top: 5px; font-size: 14.5px; }
+        td.top::before {
+          content: "Top: ";
+          color: var(--ink-soft);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap" id="app" aria-live="polite"></main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+    <script>
+      (function () {
+        "use strict";
+
+        var SUPABASE_URL = "https://gzxtmdoukkajxbnltcqz.supabase.co";
+        var SUPABASE_KEY = "sb_publishable_fY347aV5F-uN2xdNn07_UQ_4xRz_UTb";
+        var OWNER_USERNAME = "ckoz37";
+
+        var app = document.getElementById("app");
+        var sb = window.supabase
+          ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+          : null;
+
+        var statsCache = null; // { users: [...], totalDrinks, fetchedAt }
+        var statsError = null;
+        var loadingStats = false;
+        var authState = "checking"; // checking | signed-out | denied | owner
+        var authMsg = "";
+
+        function esc(s) {
+          return String(s == null ? "" : s)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+        }
+
+        function fmtDate(iso) {
+          var d = new Date(iso);
+          if (isNaN(d)) return "—";
+          return d.toLocaleDateString("en-US", {
+            month: "short",
+            day: "numeric",
+            year: "numeric",
+          });
+        }
+
+        function fmtTime(d) {
+          return d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+        }
+
+        var CUP_SVG =
+          '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true">' +
+          '<path d="M5 3h13l-1.6 18H6.6L5 3Z" fill="#fff" fill-opacity="0.92"/>' +
+          '<path d="M5.7 9h11.6l-.5 5.4H6.2L5.7 9Z" fill="#f26d1d"/>' +
+          '<path d="M14.5 3 17 0.8" stroke="#241407" stroke-width="1.8" stroke-linecap="round"/>' +
+          "</svg>";
+
+        function topbar() {
+          var who = authState === "owner"
+            ? '<span class="whoami"><span class="dot"></span>@' + esc(OWNER_USERNAME) + "</span>"
+            : "";
+          return (
+            '<div class="topbar">' +
+            '<a class="wordmark" href="https://bevrankings.com/"><span class="cup">' +
+            CUP_SVG +
+            "</span>Bev rankings</a>" +
+            who +
+            "</div>"
+          );
+        }
+
+        function tickerText(totalUsers, totalDrinks) {
+          var chunk =
+            "Godmode ✦ " + totalUsers + " users ✦ " + totalDrinks +
+            " drinks ranked ✦ eyes only ✦ ";
+          return chunk + chunk + chunk + chunk;
+        }
+
+        function render() {
+          if (authState !== "owner") {
+            var gate;
+            if (authState === "signed-out") {
+              gate =
+                '<div class="table-card gate"><h2>Sign in to continue</h2>' +
+                "<p>Godmode is eyes only.</p>" +
+                '<input class="gm-input" id="gm-email" type="email" placeholder="Email" autocomplete="email" />' +
+                '<button type="button" class="gm-btn" id="gm-send">Email me a sign-in link</button>' +
+                '<button type="button" class="gm-btn secondary" id="gm-google">Continue with Google</button>' +
+                '<p class="gm-msg" id="gm-msg">' + esc(authMsg) + "</p></div>";
+            } else if (authState === "denied") {
+              gate = '<div class="table-card"><p class="empty">Nothing here.</p></div>';
+            } else {
+              gate = '<div class="table-card"><p class="loadnote">Checking…</p></div>';
+            }
+            app.innerHTML = topbar() + gate;
+            bindGate();
+            return;
+          }
+
+          var totalUsers = statsCache ? statsCache.users.length : "–";
+          var totalDrinks = statsCache ? statsCache.totalDrinks : "–";
+          var tick = statsCache
+            ? tickerText(totalUsers, totalDrinks)
+            : "Godmode ✦ loading ✦ Godmode ✦ loading ✦ ";
+
+          var body;
+          if (loadingStats && !statsCache) {
+            body = '<div class="table-card"><p class="loadnote">Counting drinks…</p></div>';
+          } else if (statsError && !statsCache) {
+            body =
+              '<div class="table-card"><p class="loadnote">Could not load stats: ' +
+              esc(statsError) +
+              '<br /><button type="button" class="linkbtn" id="retry-btn">Try again</button></p></div>';
+          } else if (statsCache && statsCache.users.length === 0) {
+            body = '<div class="table-card"><p class="empty">No users yet.</p></div>';
+          } else if (statsCache) {
+            var rows = statsCache.users
+              .map(function (u, i) {
+                var top = u.topDrink
+                  ? '<span class="drink">' + esc(u.topDrink.name) + "</span>" +
+                    '<span class="elo-chip">ELO ' + esc(Math.round(u.topDrink.elo)) + "</span>"
+                  : '<span class="none">No drinks yet</span>';
+                var you = u.username === OWNER_USERNAME
+                  ? '<span class="you-pill">you</span>'
+                  : "";
+                return (
+                  '<tr' + (u.username === OWNER_USERNAME ? ' class="me"' : "") + ">" +
+                  '<td class="rank">' + (i + 1) + "</td>" +
+                  '<td class="user"><a href="https://bevrankings.com/?u=' +
+                  encodeURIComponent(u.username) +
+                  '" target="_blank" rel="noopener">@' + esc(u.username) + you + "</a></td>" +
+                  '<td class="count">' + u.drinkCount + "</td>" +
+                  '<td class="joined">' + fmtDate(u.created_at) + "</td>" +
+                  '<td class="top">' + top + "</td>" +
+                  "</tr>"
+                );
+              })
+              .join("");
+            body =
+              '<div class="table-card"><table>' +
+              "<thead><tr><th></th><th>User</th><th>Drinks ranked</th><th>Joined</th><th>Top drink</th></tr></thead>" +
+              "<tbody>" + rows + "</tbody></table></div>";
+          } else {
+            body = "";
+          }
+
+          var fetched = statsCache
+            ? "Updated " + fmtTime(statsCache.fetchedAt)
+            : "";
+
+          app.innerHTML =
+            topbar() +
+            '<section class="hero">' +
+            '<span class="kicker"><span class="dot"></span>Eyes only — no link leads here</span>' +
+            "<h1>God<span class=\"hl\">mode.</span></h1>" +
+            "<p>Every user who exists, and how much they have actually ranked.</p>" +
+            '<div class="ticker" aria-hidden="true"><span class="track"><span>' +
+            esc(tick) +
+            "</span><span>" + esc(tick) + "</span></span></div>" +
+            "</section>" +
+            '<section class="stats">' +
+            '<div class="stat"><div class="num">' + totalUsers + '</div><div class="label">Total users</div></div>' +
+            '<div class="stat"><div class="num">' + totalDrinks + '</div><div class="label">Drinks ranked</div></div>' +
+            "</section>" +
+            '<div class="table-head"><h2>All users</h2>' +
+            '<span class="meta">' + esc(fetched) +
+            '<button type="button" class="linkbtn" id="refresh-btn">Refresh</button>' +
+            '<button type="button" class="linkbtn" id="signout-btn">Sign out</button></span></div>' +
+            body +
+            '<div class="footrow">Sorted by drinks ranked, most first.</div>';
+
+          var refresh = document.getElementById("refresh-btn");
+          if (refresh) refresh.addEventListener("click", function () { loadStats(true); });
+          var signout = document.getElementById("signout-btn");
+          if (signout) signout.addEventListener("click", function () {
+            sb.auth.signOut().then(function () { location.reload(); });
+          });
+          var retry = document.getElementById("retry-btn");
+          if (retry) retry.addEventListener("click", function () { loadStats(true); });
+        }
+
+        /* ---------- Auth gate: owner only ---------- */
+
+        function redirectTarget() {
+          return location.origin + location.pathname;
+        }
+
+        function checkAuth() {
+          render();
+          if (!sb) {
+            authState = "signed-out";
+            authMsg = "data client could not load. Check your connection and refresh.";
+            render();
+            return;
+          }
+          sb.auth.getUser().then(function (res) {
+            var user = res.data && res.data.user;
+            if (!user) {
+              authState = "signed-out";
+              render();
+              return;
+            }
+            return sb.from("profiles").select("username").eq("id", user.id).maybeSingle()
+              .then(function (prof) {
+                var name = prof.data && prof.data.username;
+                if (name === OWNER_USERNAME) {
+                  authState = "owner";
+                  render();
+                  loadStats(false);
+                } else {
+                  authState = "denied";
+                  render();
+                }
+              });
+          }).catch(function (err) {
+            authState = "signed-out";
+            authMsg = (err && err.message) || "";
+            render();
+          });
+        }
+
+        function bindGate() {
+          var emailEl = document.getElementById("gm-email");
+          var send = document.getElementById("gm-send");
+          var msg = document.getElementById("gm-msg");
+          function say(t) { if (msg) msg.textContent = t; }
+          if (send) send.addEventListener("click", function () {
+            var email = emailEl ? (emailEl.value || "").trim() : "";
+            if (!email) { say("Enter your email first."); return; }
+            say("Sending…");
+            sb.auth.signInWithOtp({ email: email, options: { emailRedirectTo: redirectTarget() } })
+              .then(function (res) {
+                say(res.error ? res.error.message : "Check your inbox for the link.");
+              });
+          });
+          if (emailEl) emailEl.addEventListener("keydown", function (e) {
+            if (e.key === "Enter" && send) send.click();
+          });
+          var google = document.getElementById("gm-google");
+          if (google) google.addEventListener("click", function () {
+            sb.auth.signInWithOAuth({ provider: "google", options: { redirectTo: redirectTarget() } })
+              .then(function (res) { if (res.error) say(res.error.message); });
+          });
+        }
+
+        /* ---------- Data ---------- */
+
+        function fetchAll(table, columns) {
+          var pageSize = 1000;
+          var rows = [];
+          function next(from) {
+            return sb
+              .from(table)
+              .select(columns)
+              .range(from, from + pageSize - 1)
+              .then(function (res) {
+                if (res.error) throw res.error;
+                rows = rows.concat(res.data || []);
+                if (res.data && res.data.length === pageSize) {
+                  return next(from + pageSize);
+                }
+                return rows;
+              });
+          }
+          return next(0);
+        }
+
+        function loadStats(force) {
+          if (loadingStats) return;
+          if (statsCache && !force) return;
+          if (!sb) {
+            statsError = "data client could not load. Check your connection and refresh.";
+            render();
+            return;
+          }
+          loadingStats = true;
+          statsError = null;
+          render();
+          Promise.all([
+            fetchAll("profiles", "id, username, created_at"),
+            fetchAll("drinks", "user_id, name, elo"),
+          ])
+            .then(function (results) {
+              var profiles = results[0];
+              var drinks = results[1];
+              var byId = {};
+              profiles.forEach(function (p) {
+                byId[p.id] = {
+                  username: p.username,
+                  created_at: p.created_at,
+                  drinkCount: 0,
+                  topDrink: null,
+                };
+              });
+              drinks.forEach(function (d) {
+                var u = byId[d.user_id];
+                if (!u) return;
+                u.drinkCount += 1;
+                if (d.elo != null && (!u.topDrink || d.elo > u.topDrink.elo)) {
+                  u.topDrink = { name: d.name, elo: d.elo };
+                }
+              });
+              var users = Object.keys(byId).map(function (id) { return byId[id]; });
+              users.sort(function (a, b) {
+                if (b.drinkCount !== a.drinkCount) return b.drinkCount - a.drinkCount;
+                return new Date(a.created_at) - new Date(b.created_at);
+              });
+              statsCache = {
+                users: users,
+                totalDrinks: drinks.length,
+                fetchedAt: new Date(),
+              };
+            })
+            .catch(function (err) {
+              statsError = (err && err.message) || "unknown error";
+            })
+            .then(function () {
+              loadingStats = false;
+              render();
+            });
+        }
+
+        checkAuth();
+      })();
+    </script>
+  </body>
+</html>
