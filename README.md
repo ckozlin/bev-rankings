@@ -7,26 +7,39 @@ with GitHub Pages from `main`. No build step.
 
 | File | What it is |
 | --- | --- |
-| `index.html` | HTML shell only. Loads `styles.css` and `app.js`. |
-| `styles.css` | All page CSS. |
-| `app.js` | All page JS: ELO, search/filter, category chips, Sip Signal, rendering. Loads the drink data with `fetch("data.json")` and renders after it loads. |
-| `data.json` | The drink entries (name, brand, category, rating, date, note, tags, meta, image path). |
+| `index.html` | Friends-only MVP app (see below). Own diary + ELO stack per user, backed by Supabase. |
+| `styles.css` | App CSS. |
+| `logic.js` | Pure shared logic (ELO, username validation, placement rounds); used by the app and the unit tests. |
+| `classic/index.html` | The original public diary (OG site). HTML shell only. Loads `classic/styles.css` and `classic/app.js`. |
+| `classic/styles.css` | OG page CSS. |
+| `classic/app.js` | OG page JS: ELO, search/filter, category chips, Sip Signal, rendering. Loads the drink data with `fetch("data.json")` and renders after it loads. |
+| `classic/data.json` | The OG drink entries (name, brand, category, rating, date, note, tags, meta, image path). |
+| `data.json` | Root copy of the drink data, kept for the portfolio mirror fallback. |
 | `images/<id>.jpg` / `images/<id>.png` | One photo per entry. Keep the original format: photos that were JPEG stay `.jpg`, transparent product cutouts stay `.png` (converting those to JPEG would bake in a background and change how they look in dark mode). |
-| `app/index.html` | Friends-only MVP app (see below). Own diary + ELO stack per user, backed by Supabase. |
+| `app/index.html` | Redirect to `/` (preserves query/hash). The app lives at the root now. |
+| `tests/logic.test.js` | Unit tests (node:test): ELO, username validation, placement rounds, and a check that the app page defines `compressPhoto`/`finish`/`load`/`renderAll`. |
+| `.github/workflows/smoke.yml` | Smoke tests on every push to `main`: unit tests, wait for the new Pages build, curl the root assets, grep the live page for `compressPhoto`, `sip-signal`, `supabase`, `BevLogic`. |
+| `favicon.ico`, `apple-touch-icon.png` | App icon (fizzy-drink art). iOS: Safari → Share → Add to Home Screen. |
 | `CNAME` | Custom domain for GitHub Pages. Do not delete. |
 
-## How to add a drink (public site)
+Root must keep: `index.html`, `styles.css`, `images/`, `data.json`,
+`favicon.ico`, `apple-touch-icon.png`, `logic.js`. Verify every root asset
+returns 200 live before calling any root move done.
 
-1. Add one object to `data.json` (copy an existing entry, new `id`, bump the date). The `image` field is the relative path, e.g. `"images/my-drink-2026-12-07.jpg"`.
+## How to add a drink (classic site)
+
+1. Add one object to `classic/data.json` (copy an existing entry, new `id`, bump the date). The `image` field is the relative path, e.g. `"images/my-drink-2026-12-07.jpg"`.
 2. Drop the photo in `images/` with the matching filename.
 3. Push to `main`. GitHub Pages rebuilds in about a minute.
 
 No other files need to change. ELO seeds are derived from the rating
-(`Math.round(1000 + rating * 100)`) unless overridden in `ELO_SEED` in `app.js`.
+(`Math.round(1000 + rating * 100)`) unless overridden in `ELO_SEED` in
+`classic/app.js`. A drink added only in the app will not show in classic
+unless also added here.
 
-## Friends-only app (`/app/`)
+## Friends-only app (root `/`)
 
-Live at https://bevrankings.com/app/. Each user gets their own diary and ELO
+Live at https://bevrankings.com. Each user gets their own diary and ELO
 stack; profiles are public-read at `?u=<username>`.
 
 - Backend: Supabase (Postgres + Auth + Storage), project `gzxtmdoukkajxbnltcqz`.
@@ -34,7 +47,10 @@ stack; profiles are public-read at `?u=<username>`.
   invite_codes; RLS: own-write, public-read).
 - Auth: magic-link email + "Continue with Google" (Google OAuth provider
   enabled in Supabase; callback `https://gzxtmdoukkajxbnltcqz.supabase.co/auth/v1/callback`).
-  Same-email Google sign-in lands on the same account.
+  Same-email Google sign-in lands on the same account. A different email
+  creates a second account — the app warns when a signed-in account already
+  has drinks but no username, and an empty own profile warns drinks may live
+  on a different-email account.
 - Invite gate: shared invite link `?invite=<code>`, cap 100 uses, code rides
   through the magic-link/Google redirect; paste fallback on the claim screen.
 - Add drink: iOS-style sheet, large photo, fill-the-glass rating (drag to fill,
@@ -46,13 +62,18 @@ stack; profiles are public-read at `?u=<username>`.
   (`profiles.accent` / `profiles.links`, cap 50, unknown usernames warn but save).
   Accent prefetches in `<head>` so profiles never flash orange; sign-in stays
   hidden until load decides, so profile links never flash the login screen.
-- Local source: `~/workspace/bev-mvp/app.html` (pushes to `app/index.html`).
+- Sip Signal: on the @ckoz37 profile only (founder feature). Friends tap to
+  prompt Cameron to say what he's sipping; Abacus counter
+  `beverage-diary-ckoz37-3a0d08b6` / `sippin-pings`, watched hourly.
+- Local source: `~/workspace/bev-mvp/app.html` (pushes to root `index.html`).
 
 ## Deploy
 
 Push to `main` — GitHub Pages serves the repo root. Verify at
-https://bevrankings.com after ~1 minute: all entries render with photos,
-search and category chips filter, and the Sip Signal button is present.
+https://bevrankings.com after ~1 minute: the app loads, entries render
+with photos, search filters. Check the live page (not just a 200, which
+can be a stale build) for the `BevLogic` marker. Also verify
+`/classic/` and the root assets listed above.
 
 ## Free-tier notes
 
