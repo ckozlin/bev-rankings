@@ -176,6 +176,7 @@ fetch("https://gzxtmdoukkajxbnltcqz.supabase.co/rest/v1/profiles?username=eq."+e
     <p class="sub" id="msg"></p>
   </section>
 
+  <div id="acct-warn" hidden style="max-width:640px;margin:14px auto 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:14px;line-height:1.45"></div>
   <section class="section panel auth-box" id="profile-setup" hidden>
     <h3>Claim your username</h3>
     <p class="sub">This is how friends will find your list.</p>
@@ -757,6 +758,10 @@ async function load(){
     ALL = drinks || [];
     renderAll();
     $("sip-signal").hidden = USERNAME !== "ckoz37";
+    if(OWN && ALL.length === 0){
+      const w = $("acct-warn"); w.hidden = false;
+      w.innerHTML = "No drinks on this account yet. If you added drinks while signed in with a different email, sign out and sign back in with that email — drinks live on the account that added them.";
+    }
     return;
   }
   if(!user){ $("auth").hidden = false; renderCustomize(null); renderStats(); renderHeroExtras(); return; }
@@ -768,6 +773,11 @@ async function load(){
     renderIdentity();
     renderCustomize(null);
     $("profile-setup").hidden = false; if(stashedInvite() && !$("invite-code").value) $("invite-code").value = stashedInvite();
+    const {data:myDrinks} = await sb.from("drinks").select("id").eq("user_id", user.id).limit(1);
+    if(myDrinks && myDrinks.length){
+      const w = $("acct-warn"); w.hidden = false;
+      w.textContent = "This account already has drinks but no username yet — claim one below and they'll show on your profile.";
+    }
     renderStats(); renderHeroExtras();
     return;
   }
