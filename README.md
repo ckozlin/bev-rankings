@@ -17,6 +17,7 @@ with GitHub Pages from `main`. No build step.
 | `data.json` | Root copy of the drink data, kept for the portfolio mirror fallback. |
 | `images/<id>.jpg` / `images/<id>.png` | One photo per entry. Keep the original format: photos that were JPEG stay `.jpg`, transparent product cutouts stay `.png` (converting those to JPEG would bake in a background and change how they look in dark mode). |
 | `app/index.html` | Redirect to `/` (preserves query/hash). The app lives at the root now. |
+| `godmode/index.html` | Owner-only stats page at `/godmode` (ckoz37 gate + sign-in; all users, drink counts, join dates, top drink). No link to it from anywhere in the app. Local source: `~/workspace/bev-mvp/godmode.html`. |
 | `tests/logic.test.js` | Unit tests (node:test): ELO, username validation, placement rounds, and a check that the app page defines `compressPhoto`/`finish`/`load`/`renderAll`. |
 | `.github/workflows/smoke.yml` | Smoke tests on every push to `main`: unit tests, wait for the new Pages build, curl the root assets, grep the live page for `compressPhoto`, `sip-signal`, `supabase`, `BevLogic`. |
 | `favicon.ico`, `apple-touch-icon.png` | App icon (fizzy-drink art). iOS: Safari → Share → Add to Home Screen. |
