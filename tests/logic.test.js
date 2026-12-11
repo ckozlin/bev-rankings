@@ -32,8 +32,11 @@ test("placement rounds grow logarithmically", () => {
   assert.equal(placementRounds(20), 5);
   assert.equal(placementRounds(100), 7);
 });
-test("app.html inline script parses and defines the functions it calls", () => {
-  const html = fs.readFileSync(path.join(__dirname, "..", "app.html"), "utf8");
+test("index.html inline script parses and defines the functions it calls", () => {
+  const htmlPath = fs.existsSync(path.join(__dirname, "..", "index.html"))
+    ? path.join(__dirname, "..", "index.html")
+    : path.join(__dirname, "..", "app.html");
+  const html = fs.readFileSync(htmlPath, "utf8");
   const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
   assert.ok(scripts.length > 0, "no inline script found");
   for (const src of scripts) new Function(src); // throws on syntax error
