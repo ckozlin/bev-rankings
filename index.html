@@ -1237,7 +1237,7 @@ $("add").onclick = async ()=>{
   P = {user, name, photo:$("dphoto").files[0]||null, stars:parseFloat($("dstars").value)||null, drinks:list, lo:0, hi:list.length, round:0, total:list.length ? Math.ceil(Math.log2(list.length + 1)) : 0};
   ask();
 };
-const KO_STAMPS = ["WINNER","TOP SIP","SIPMOGGED","SIPTACULAR"];
+const KO_STAMPS = ["WINNER","TOP SIP","SIPMOGGED","SIPTACULAR","OUTSIPPED","SIP CHECK","BIG SIP ENERGY","THIRST TRAP","SIP HAPPENS","CERTIFIED SIPPER"];
 let lastStamp = "";
 function nextStamp(){
   const pool = KO_STAMPS.filter(s=>s !== lastStamp);
@@ -1291,7 +1291,7 @@ function ask(){
       const stamp = document.createElement("span");
       stamp.className = "ko-stamp";
       stamp.textContent = nextStamp();
-      stamp.style.fontSize = stamp.textContent.length > 8 ? "17px" : "21px";
+      stamp.style.fontSize = stamp.textContent.length > 12 ? "14px" : stamp.textContent.length > 8 ? "17px" : "21px";
       winner.appendChild(stamp);
       if(navigator.vibrate) navigator.vibrate([12,40,20]);
       const arena = $("ko-arena");
