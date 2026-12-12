@@ -102,16 +102,30 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .ko-name{font-weight:800;font-size:15px;text-align:center;line-height:1.2;min-height:36px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .ko-sub{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--muted);white-space:nowrap}
 .ko-vs{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:3;width:42px;height:42px;border-radius:50%;background:var(--peach);color:#fff;display:grid;place-items:center;font-weight:900;font-style:italic;font-size:15px;box-shadow:0 6px 18px rgba(255,107,26,.45);pointer-events:none}
-.ko-card.win{animation:ko-win .65s ease forwards;border-color:var(--peach)}
-@keyframes ko-win{0%{transform:scale(1)}35%{transform:scale(1.06) rotate(-1.5deg)}70%{transform:scale(1.03) rotate(1deg)}100%{transform:scale(1.04)}}
-.ko-card.ko{animation:ko-out .7s ease forwards}
-@keyframes ko-out{0%{transform:translateX(0) rotate(0);opacity:1}20%{transform:translateX(7px) rotate(3deg)}40%{transform:translateX(-6px) rotate(-3deg)}100%{transform:translateY(42px) rotate(13deg);opacity:.25;filter:grayscale(.8)}}
-.ko-burst{position:absolute;z-index:4;font-size:21px;pointer-events:none;animation:ko-burst .7s ease-out forwards}
-@keyframes ko-burst{0%{transform:translate(-50%,-50%) scale(.5);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.3) rotate(120deg);opacity:0}}
+.ko-arena{perspective:700px}
+.ko-card.deal-l{animation:ko-deal-l .45s cubic-bezier(.2,1.4,.4,1) both}
+.ko-card.deal-r{animation:ko-deal-r .45s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes ko-deal-l{from{transform:translateX(-46px) rotateY(38deg) rotate(-4deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes ko-deal-r{from{transform:translateX(46px) rotateY(-38deg) rotate(4deg);opacity:0}to{transform:none;opacity:1}}
+.ko-vs{animation:ko-vs-in .4s .15s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes ko-vs-in{from{transform:translate(-50%,-50%) scale(0)}to{transform:translate(-50%,-50%) scale(1)}}
+.ko-card.win{animation:ko-win .6s cubic-bezier(.2,1.4,.4,1) forwards;border-color:var(--peach);box-shadow:0 0 0 3px var(--peach),0 14px 34px rgba(0,0,0,.35);z-index:2}
+@keyframes ko-win{0%{transform:scale(1)}45%{transform:translateX(var(--lunge,14px)) scale(1.07) rotate(var(--tilt,-1.5deg))}100%{transform:translateX(calc(var(--lunge,14px)*.6)) scale(1.05)}}
+.ko-card.ko{animation:ko-out .75s ease forwards}
+@keyframes ko-out{0%{transform:none;opacity:1}25%{transform:translateX(calc(var(--lunge,14px)*-1.4)) rotate(calc(var(--tilt,-1.5deg)*-3))}100%{transform:translate(calc(var(--lunge,14px)*-2),54px) rotate(calc(var(--tilt,-1.5deg)*-9));opacity:.22;filter:grayscale(.85)}}
+.ko-stamp{position:absolute;left:50%;top:38%;z-index:5;transform:translate(-50%,-50%) rotate(-9deg);border:3px solid var(--peach);color:var(--peach);background:rgba(20,12,4,.55);font-family:"Bricolage Grotesque",sans-serif;font-weight:800;letter-spacing:.06em;padding:4px 12px;border-radius:8px;white-space:nowrap;pointer-events:none;animation:ko-stamp .45s .18s cubic-bezier(.2,1.8,.4,1) both}
+@keyframes ko-stamp{from{transform:translate(-50%,-50%) rotate(-9deg) scale(2.4);opacity:0}to{transform:translate(-50%,-50%) rotate(-9deg) scale(1);opacity:1}}
+.ko-dust{position:absolute;z-index:4;width:14px;height:14px;border-radius:50%;background:rgba(220,200,180,.5);pointer-events:none;animation:ko-dust .7s ease-out forwards}
+@keyframes ko-dust{0%{transform:translate(-50%,-50%) scale(.5);opacity:.9}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(2.2);opacity:0}}
+.ko-slot{display:grid;gap:6px;grid-column:1/-1}
+.ko-slot-row{display:flex;gap:10px;align-items:center;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:9px 12px;font-weight:700;font-size:14px;animation:ko-deal-l .4s both}
+.ko-slot-row.new{border-color:var(--peach);box-shadow:0 0 0 2px var(--peach);animation:ko-slot-in .55s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes ko-slot-in{from{transform:translateY(-16px) scale(.94);opacity:0}to{transform:none;opacity:1}}
+.ko-slot-rank{font-family:"JetBrains Mono",monospace;color:var(--muted);font-size:12px;flex:none}
 .ko-dots{display:flex;justify-content:center;gap:6px;min-height:8px}
 .ko-dot{width:8px;height:8px;border-radius:50%;background:var(--line)}
 .ko-dot.on{background:var(--peach)}
-@media (prefers-reduced-motion: reduce){.ko-card.win,.ko-card.ko,.ko-burst{animation:none}.ko-card{transition:none}}
+@media (prefers-reduced-motion: reduce){.ko-card.win,.ko-card.ko,.ko-card.deal-l,.ko-card.deal-r,.ko-vs,.ko-stamp,.ko-dust,.ko-slot-row{animation:none}.ko-card{transition:none}}
 .longpress{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:pan-y}
 .featured-media .no-photo,.card-media .no-photo{font-size:72px;line-height:1}
 .friends-panel{display:grid;gap:14px}
@@ -334,7 +348,7 @@ fetch("https://gzxtmdoukkajxbnltcqz.supabase.co/rest/v1/profiles?username=eq."+e
   <div class="tabbar-inner">
     <button type="button" class="tab" id="tab-friends"><svg class="glyph-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5s4.9 1.5 5.5 4.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.2 14.6c2.3.2 3.9 1.6 4.4 4"/></svg><svg class="glyph-fill" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="8" r="3.4"/><path d="M3.2 19.4c.5-3.4 2.8-5.2 5.8-5.2s5.3 1.8 5.8 5.2z"/><circle cx="17.2" cy="9" r="2.8"/><path d="M16.4 14.4c2.5.2 4.2 1.9 4.7 4.6l-4.9.4c-.3-2-1-3.7-2.2-4.9.7-.1 1.5-.1 2.4-.1z"/></svg><span>Their Bevs</span></button>
     <button type="button" id="tab-add" aria-label="Add a drink">+</button>
-    <button type="button" class="tab" id="tab-mine"><svg class="glyph-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 9.5h10V19a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 19z"/><path d="M14.5 11.5h1.7a3 3 0 0 1 0 6h-1.7"/><path d="M5 9.5a2.4 2.4 0 0 1-.4-4.8 3 3 0 0 1 5-1.6 3 3 0 0 1 5 1.6A2.4 2.4 0 0 1 14 9.5"/></svg><svg class="glyph-fill" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9.5" cy="4.6" r="2.7"/><circle cx="6.3" cy="5.6" r="2.1"/><circle cx="12.7" cy="5.6" r="2.1"/><rect x="4.2" y="5.4" width="10.6" height="2.6" rx="1.3"/><path d="M4.5 9.5h10V19a1.5 1.5 0 0 1-1.5 1.5H6A1.5 1.5 0 0 1 4.5 19z"/><path d="M15.3 11.3h.9a3.4 3.4 0 0 1 0 6.8h-.9v-2h.9a1.4 1.4 0 0 0 0-2.8h-.9z"/></svg><span>My Bevs</span></button>
+    <button type="button" class="tab" id="tab-mine"><!-- Material Symbols "sports_bar" icon, Apache License 2.0, fonts.google.com/icons --><svg viewBox="0 -960 960 960" fill="currentColor" aria-hidden="true"><path d="M320-200h280v-400h-80q-28 0-46 14t-43 41q-20 22-46.5 45.5T320-465v265Zm-80 0v-266q-52-14-86-56t-34-98q0-53 30.5-94t78.5-57q23-48 68.5-78T400-879q35 0 65.5 12t55.5 32q10-2 19-3.5t20-1.5q66 0 113 47t47 113q0 22-5.5 42T698-600h62q33 0 56.5 23.5T840-520v240q0 33-23.5 56.5T760-200h-80q0 33-23.5 56.5T600-120H320q-33 0-56.5-23.5T240-200Zm-40-420q0 33 23.5 56.5T280-540q32 0 54.5-21t46.5-47q25-27 56.5-49.5T520-680h120q0-33-23.5-56.5T560-760q-25 0-42 6.5l-17 6.5-31-26q-11-9-28.5-17.5T400-799q-32 0-58.5 17T301-736l-14 30-32 11q-25 8-40 28.5T200-620Zm480 340h80v-240h-80v240Zm-360 80h280-280Z"/></svg><span>My Bevs</span></button>
   </div>
 </nav>
 <div id="sheet-backdrop" hidden></div>
@@ -1209,6 +1223,13 @@ $("add").onclick = async ()=>{
   P = {user, name, photo:$("dphoto").files[0]||null, stars:parseFloat($("dstars").value)||null, drinks:list, lo:0, hi:list.length, round:0, total:list.length ? Math.ceil(Math.log2(list.length + 1)) : 0};
   ask();
 };
+const KO_STAMPS = ["WINNER","TOP SIP","SIPMOGGED","SIPTACULAR"];
+let lastStamp = "";
+function nextStamp(){
+  const pool = KO_STAMPS.filter(s=>s !== lastStamp);
+  lastStamp = pool[Math.floor(Math.random()*pool.length)];
+  return lastStamp;
+}
 function koCard(side, name, sub, photo){
   const media = photo
     ? `<img class="ko-photo" src="${esc(photo)}" alt="">`
@@ -1231,6 +1252,9 @@ function ask(){
     koCard("new", P.name, "New challenger", photoObjectUrl) +
     koCard("old", opp.name, "ELO " + opp.elo, opp.photo_url) +
     `<div class="ko-vs" aria-hidden="true">VS</div>`;
+  const dealCards = $("ko-arena").querySelectorAll(".ko-card");
+  dealCards[0].classList.add("deal-l");
+  dealCards[1].classList.add("deal-r");
   $("ko-dots").innerHTML = Array.from({length:P.total}, (_,i)=>
     `<span class="ko-dot${i < Math.min(P.round, P.total) ? " on" : ""}"></span>`).join("");
   $("ko-arena").querySelectorAll(".ko-card").forEach(card=>{
@@ -1241,26 +1265,37 @@ function ask(){
       const cards = $("ko-arena").querySelectorAll(".ko-card");
       const winner = newWins ? cards[0] : cards[1];
       const loser = newWins ? cards[1] : cards[0];
+      const dir = newWins ? 1 : -1;
+      winner.style.setProperty("--lunge", (14*dir) + "px");
+      winner.style.setProperty("--tilt", (-1.5*dir) + "deg");
+      loser.style.setProperty("--lunge", (14*dir) + "px");
+      loser.style.setProperty("--tilt", (-1.5*dir) + "deg");
+      winner.classList.remove("deal-l","deal-r");
+      loser.classList.remove("deal-l","deal-r");
       winner.classList.add("win");
       loser.classList.add("ko");
+      const stamp = document.createElement("span");
+      stamp.className = "ko-stamp";
+      stamp.textContent = nextStamp();
+      stamp.style.fontSize = stamp.textContent.length > 8 ? "17px" : "21px";
+      winner.appendChild(stamp);
       if(navigator.vibrate) navigator.vibrate([12,40,20]);
       const arena = $("ko-arena");
-      ["💥","⭐","🫧","💫"].forEach((glyph,k)=>{
+      for(let k=0;k<5;k++){
         const b = document.createElement("span");
-        b.className = "ko-burst";
-        b.textContent = glyph;
+        b.className = "ko-dust";
         b.style.left = (loser.offsetLeft + loser.offsetWidth/2) + "px";
-        b.style.top = (loser.offsetTop + 44) + "px";
-        b.style.setProperty("--dx", ((k%2 ? 1 : -1) * (34 + k*14)) + "px");
-        b.style.setProperty("--dy", (-30 - k*12) + "px");
+        b.style.top = (loser.offsetTop + loser.offsetHeight - 18) + "px";
+        b.style.setProperty("--dx", ((k-2) * 26) + "px");
+        b.style.setProperty("--dy", (-14 - (k%3)*12) + "px");
         arena.appendChild(b);
-      });
+      }
       const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
       setTimeout(()=>{
         if(newWins) P.hi = mid; else P.lo = mid + 1;
         P.round++;
         ask();
-      }, reduced ? 60 : 780);
+      }, reduced ? 60 : 950);
     };
   });
 }
@@ -1286,7 +1321,12 @@ function compressPhoto(file){
 async function finish(){
   $("place").hidden = false;
   $("place-title").textContent = "🏆 Placing it in your stack…";
-  $("ko-arena").innerHTML = "";
+  const aboveD = P.drinks[P.lo-1], belowD = P.drinks[P.lo];
+  $("ko-arena").innerHTML = `<div class="ko-slot">` +
+    (aboveD ? `<div class="ko-slot-row"><span class="ko-slot-rank">#${P.lo}</span>${esc(aboveD.name)}</div>` : "") +
+    `<div class="ko-slot-row new"><span class="ko-slot-rank">#${P.lo+1}</span>${esc(P.name)}</div>` +
+    (belowD ? `<div class="ko-slot-row"><span class="ko-slot-rank">#${P.lo+2}</span>${esc(belowD.name)}</div>` : "") +
+    `</div>`;
   $("ko-dots").innerHTML = Array.from({length:P.total}, ()=>'<span class="ko-dot on"></span>').join("");
   $("add").disabled = true;
   $("add").textContent = "Placing…";
