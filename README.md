@@ -54,15 +54,28 @@ stack; profiles are public-read at `?u=<username>`.
   on a different-email account.
 - Invite gate: shared invite link `?invite=<code>`, cap 100 uses, code rides
   through the magic-link/Google redirect; paste fallback on the claim screen.
+  Typed code `SIPPIN` also works (case-sensitive rows in `invite_codes`).
 - Add drink: iOS-style sheet, large photo, fill-the-glass rating (drag to fill,
-  half-star snaps, foam at 5; stars also tappable, left half = half star),
-  knockout this-or-that placement (binary search over the stack).
+  half-star snaps, symmetrical foam crown at 5; stars also tappable, left
+  half = half star), knockout this-or-that placement (binary search over the
+  stack; cards deal in, winner lunges with a rotating stamp — WINNER / TOP
+  SIP / SIPMOGGED / SIPTACULAR — and the drink slots in between its new
+  neighbors).
 - Photos upload to the `drink-photos` Storage bucket and are compressed
   client-side first (max 1200px, JPEG 0.82, ~150-250 KB).
 - Profile customization: 18 preset accent gradients + friend-link chips
   (`profiles.accent` / `profiles.links`, cap 50, unknown usernames warn but save).
   Accent prefetches in `<head>` so profiles never flash orange; sign-in stays
   hidden until load decides, so profile links never flash the login screen.
+- Bottom tab bar (logged in, everywhere): Their Bevs / + / My Bevs.
+  Their Bevs is a quiet chronological feed of drinks from people you link
+  only — no likes, comments, badges, notifications, or discovery (dark
+  forest). Photo posts are tall cards in the author's accent color, photos
+  shown whole; no-photo posts are compact inline rows. Feed deep link:
+  `?view=friends`. My Bevs icon is Google Material Symbols `sports_bar`
+  (Apache 2.0, credited in code).
+- Add friend: subtle pill on other people's profiles; one tap adds their
+  chip to your links.
 - Sip Signal: on the @ckoz37 profile only (founder feature). Friends tap to
   prompt Cameron to say what he's sipping; Abacus counter
   `beverage-diary-ckoz37-3a0d08b6` / `sippin-pings`, watched hourly.
