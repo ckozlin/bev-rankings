@@ -156,8 +156,8 @@ body.has-tabbar .wrap{padding-bottom:130px}
 #add-friend-btn.added{opacity:.75;cursor:default}
 .feed-list{display:grid;gap:12px;margin-top:18px}
 .feed-card{display:flex;flex-direction:column;background:var(--card);border:1.5px solid var(--a1,var(--line));border-radius:20px;overflow:hidden}
-.feed-media{width:100%;aspect-ratio:16/10;overflow:hidden;background:var(--hero,var(--card2));background-size:220% 220%;display:grid;place-items:center}
-.feed-media img{width:100%;height:100%;object-fit:cover;display:block}
+.feed-media{width:100%;overflow:hidden;background:var(--hero,var(--card2));background-size:220% 220%;display:grid;place-items:center}
+.feed-media img{width:100%;height:auto;max-height:75vh;object-fit:contain;display:block}
 .feed-media .no-photo{font-size:72px;line-height:1}
 .feed-body{min-width:0;display:grid;gap:4px;padding:14px 16px 16px}
 .feed-card .stars{color:var(--a1,var(--peach))}
