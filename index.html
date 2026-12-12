@@ -160,6 +160,10 @@ body.has-tabbar .wrap{padding-bottom:130px}
 .feed-by{font-size:13px;color:var(--muted)}
 .feed-by a{color:var(--a1,var(--peach));font-weight:700;text-decoration:none}
 .feed-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.feed-card--nopic{flex-direction:row;align-items:center;padding:12px;gap:14px}
+.feed-card--nopic .feed-media{flex:none;width:84px;height:84px;aspect-ratio:auto;border-radius:14px}
+.feed-card--nopic .feed-media .no-photo{font-size:40px}
+.feed-card--nopic .feed-body{padding:0}
 .feed-end{text-align:center;color:var(--muted);font-size:14px;margin:26px 0 6px}
 .feed-empty{text-align:center;color:var(--muted);margin:40px 0;font-size:15px;line-height:1.5}
 </style>
@@ -829,7 +833,7 @@ async function showFeed(push){
     return;
   }
   list.innerHTML = drinks.map(d=>{ const author = byId[d.user_id] || {}; const pal = PALETTES[author.accent] || PALETTES.orange; return `
-    <article class="feed-card" style="--a1:${pal.peach};--a2:${pal.peach2};--hero:${pal.hero}">
+    <article class="feed-card${d.photo_url?"":" feed-card--nopic"}" style="--a1:${pal.peach};--a2:${pal.peach2};--hero:${pal.hero}">
       <span class="feed-media">${d.photo_url?`<img src="${esc(d.photo_url)}" alt="" loading="lazy">`:'<span class="no-photo">🥤</span>'}</span>
       <div class="feed-body">
         <h3>${esc(d.name)}</h3>
