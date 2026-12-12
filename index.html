@@ -895,11 +895,8 @@ function scrollToPlaced(){
   let id = null;
   try{ id = sessionStorage.getItem("bev_new_drink"); sessionStorage.removeItem("bev_new_drink"); }catch(e){}
   if(!id || !OWN) return;
-  if($("searchInput").value){ $("searchInput").value = ""; renderAll(); }
-  const row = document.querySelector(`#rankList .rank-row[data-id="${CSS.escape(id)}"]`);
-  if(!row) return;
-  row.classList.add("just-placed");
-  setTimeout(()=>row.scrollIntoView({behavior:"smooth", block:"center"}), 80);
+  const latest = document.querySelector('[aria-labelledby="latest-title"]');
+  if(latest) setTimeout(()=>latest.scrollIntoView({behavior:"smooth", block:"start"}), 80);
 }
 async function load(){
   const params = new URLSearchParams(location.search);
