@@ -415,6 +415,8 @@ let pendingLinks = [];
 let viewMode = "grid";
 let MY_ID = null;
 let MY_LINKS = [];
+let MY_ACCENT = "orange";
+let MY_EMAIL = null;
 let FEED = false;
 
 function starString(rating){
@@ -790,6 +792,12 @@ function relTime(iso){
 }
 async function showFeed(push){
   FEED = true;
+  USERNAME = MY_USERNAME;
+  OWN = true;
+  EMAIL = MY_EMAIL;
+  ME_ID = MY_ID;
+  applyAccent(MY_ACCENT);
+  renderIdentity();
   document.querySelector(".hero").hidden = true;
   $("app").hidden = true;
   $("auth").hidden = true;
@@ -869,6 +877,8 @@ async function load(){
     MY_USERNAME = myProf ? myProf.username : null;
     MY_ID = user.id;
     MY_LINKS = validLinks(myProf ? myProf.links : []);
+    MY_ACCENT = myProf && PALETTES[myProf.accent] ? myProf.accent : "orange";
+    MY_EMAIL = user.email;
   }
   if(wantFeed && user && myProf){
     USERNAME = myProf.username;
