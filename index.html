@@ -188,6 +188,16 @@ body.has-tabbar .wrap{padding-bottom:130px}
 .feed-card--nopic .feed-body{padding:0}
 .feed-end{text-align:center;color:var(--muted);font-size:14px;margin:26px 0 6px}
 .feed-empty{text-align:center;color:var(--muted);margin:40px 0;font-size:15px;line-height:1.5}
+.topbar-right{display:flex;align-items:center;gap:2px;flex:none}
+.search-toggle{flex:none;width:40px;height:44px;display:grid;place-items:center;background:none;border:0;border-radius:999px;color:var(--muted);cursor:pointer;padding:0}
+.search-toggle.open{color:var(--peach)}
+.search-zone{overflow:hidden}
+.search-zone.open{animation:search-in .22s ease}
+@keyframes search-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.search-zone.open{animation:none}}
+.search-row{display:flex;align-items:center;gap:10px}
+.search-row .feed-search{flex:1}
+.search-cancel{font:inherit;font-size:14px;font-weight:700;color:var(--muted);background:none;border:0;cursor:pointer;padding:8px 2px;flex:none}
 .feed-search{display:flex;align-items:center;gap:8px;margin-top:14px;padding:0 14px;height:42px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.04);color:var(--muted)}
 .feed-search svg{flex:none}
 .feed-search input{flex:1;min-width:0;background:none;border:0;outline:0;color:inherit;font:inherit;font-size:15px}
@@ -222,8 +232,21 @@ fetch("https://gzxtmdoukkajxbnltcqz.supabase.co/rest/v1/profiles?username=eq."+e
       <div class="brand-mark" aria-hidden="true">🥤</div>
       <div><strong>Bev rankings</strong></div>
     </button>
-    <button type="button" class="identity" id="who" hidden><span class="dot"></span><span id="who-label"></span></button>
+    <div class="topbar-right">
+      <button type="button" class="search-toggle" id="search-toggle" hidden aria-label="Find a username" aria-expanded="false"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></button>
+      <button type="button" class="identity" id="who" hidden><span class="dot"></span><span id="who-label"></span></button>
+    </div>
   </header>
+  <div class="search-zone" id="search-zone" hidden>
+    <div class="search-row">
+      <div class="feed-search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="feed-search-input" type="search" placeholder="Find a username" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Find a username">
+      </div>
+      <button type="button" class="search-cancel" id="search-cancel">Cancel</button>
+    </div>
+    <div class="feed-search-result" id="feed-search-result" hidden></div>
+  </div>
 
   <section class="hero" aria-labelledby="hero-title">
     <div class="hero-orb" aria-hidden="true"></div>
@@ -356,11 +379,6 @@ fetch("https://gzxtmdoukkajxbnltcqz.supabase.co/rest/v1/profiles?username=eq."+e
     </footer>
   </div>
   <div id="feed" hidden>
-    <div class="feed-search">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
-      <input id="feed-search-input" type="search" placeholder="Find a username" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Find a username">
-    </div>
-    <div class="feed-search-result" id="feed-search-result" hidden></div>
     <div class="feed-list" id="feed-list"></div>
     <p class="feed-end" id="feed-end" hidden>That's everything. Go drink something.</p>
   </div>
@@ -689,6 +707,7 @@ $("listBtn").addEventListener("click", ()=>{ viewMode="list"; $("listBtn").class
 /* Identity: @username by default, email on hover (title) and click/tap toggle */
 function renderIdentity(){
   const who = $("who");
+  $("search-toggle").hidden = !MY_USERNAME;
   if(!USERNAME && !EMAIL){ who.hidden = true; return; }
   who.hidden = false;
   if(USERNAME && EMAIL){
@@ -911,6 +930,20 @@ function clearFeedSearch(){
   box.hidden = true; box.innerHTML = "";
   $("feed-list").classList.remove("dim");
 }
+function setSearchOpen(open){
+  const zone = $("search-zone"), toggle = $("search-toggle");
+  zone.hidden = !open;
+  zone.classList.toggle("open", open);
+  toggle.classList.toggle("open", open);
+  toggle.setAttribute("aria-expanded", String(open));
+  if(open){ $("feed-search-input").focus(); }
+  else { $("feed-search-input").value = ""; clearFeedSearch(); }
+}
+$("search-toggle").onclick = ()=>setSearchOpen($("search-zone").hidden);
+$("search-cancel").onclick = ()=>setSearchOpen(false);
+document.addEventListener("keydown", (e)=>{
+  if(e.key === "Escape" && !$("search-zone").hidden) setSearchOpen(false);
+});
 async function lookupFeedUser(name){
   const seq = ++feedSearchSeq;
   const box = $("feed-search-result");
