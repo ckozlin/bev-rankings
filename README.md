@@ -78,6 +78,10 @@ stack; profiles are public-read at `?u=<username>`.
   (Apache 2.0, credited in code).
 - Add friend: subtle pill on other people's profiles; one tap adds their
   chip to your links.
+- Username search: subtle field at the top of Their Bevs. Exact username
+  match only (Enter jumps to the profile; result row offers Add friend /
+  View profile). No directory or partial-match suggestions — dark forest
+  intact.
 - Sip Signal: on the @ckoz37 profile only (founder feature). Friends tap to
   prompt Cameron to say what he's sipping; Abacus counter
   `beverage-diary-ckoz37-3a0d08b6` / `sippin-pings`, watched hourly.
