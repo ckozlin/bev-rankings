@@ -78,7 +78,7 @@ stack; profiles are public-read at `?u=<username>`.
   (Apache 2.0, credited in code).
 - Add friend: subtle pill on other people's profiles; one tap adds their
   chip to your links.
-- Username search: subtle field at the top of Their Bevs. Exact username
+- Username search: ghost magnifier icon left of the identity pill (logged in) reveals the field under the topbar. Exact username
   match only (Enter jumps to the profile; result row offers Add friend /
   View profile). No directory or partial-match suggestions — dark forest
   intact.
