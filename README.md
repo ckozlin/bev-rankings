@@ -55,6 +55,8 @@ stack; profiles are public-read at `?u=<username>`.
 - Invite gate: shared invite link `?invite=<code>`, cap 100 uses, code rides
   through the magic-link/Google redirect; paste fallback on the claim screen.
   Typed code `SIPPIN` also works (case-sensitive rows in `invite_codes`).
+  Anyone can request a magic link / Google sign-in; the invite code gates
+  username claim, not sign-in.
 - Add drink: iOS-style sheet, large photo, fill-the-glass rating (drag to fill,
   half-star snaps, symmetrical foam crown at 5; stars also tappable, left
   half = half star), knockout this-or-that placement (binary search over the
