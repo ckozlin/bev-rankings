@@ -188,6 +188,21 @@ body.has-tabbar .wrap{padding-bottom:130px}
 .feed-card--nopic .feed-body{padding:0}
 .feed-end{text-align:center;color:var(--muted);font-size:14px;margin:26px 0 6px}
 .feed-empty{text-align:center;color:var(--muted);margin:40px 0;font-size:15px;line-height:1.5}
+.feed-search{display:flex;align-items:center;gap:8px;margin-top:14px;padding:0 14px;height:42px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.04);color:var(--muted)}
+.feed-search svg{flex:none}
+.feed-search input{flex:1;min-width:0;background:none;border:0;outline:0;color:inherit;font:inherit;font-size:15px}
+.feed-search input::placeholder{color:var(--muted)}
+.feed-search:focus-within{border-color:var(--peach)}
+.feed-search-result{margin-top:12px}
+.feed-search-row{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--card);border:1.5px solid var(--line);border-radius:20px}
+.feed-search-avatar{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:18px;background-size:220% 220%}
+.feed-search-name{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.feed-search-add{font:inherit;font-size:13px;font-weight:700;color:#fff;background:rgba(28,19,10,.35);border:1px solid rgba(255,255,255,.55);border-radius:999px;padding:7px 14px;cursor:pointer;min-height:36px;flex:none}
+.feed-search-add.added{opacity:.75;cursor:default}
+.feed-search-view{font-size:13px;font-weight:700;color:var(--peach);text-decoration:none;flex:none}
+.feed-search-none{text-align:center;color:var(--muted);font-size:14px;margin:14px 0 2px}
+.feed-list.dim{opacity:.35}
+
 </style>
 <script>
 (function(){try{
@@ -341,6 +356,11 @@ fetch("https://gzxtmdoukkajxbnltcqz.supabase.co/rest/v1/profiles?username=eq."+e
     </footer>
   </div>
   <div id="feed" hidden>
+    <div class="feed-search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+      <input id="feed-search-input" type="search" placeholder="Find a username" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="Find a username">
+    </div>
+    <div class="feed-search-result" id="feed-search-result" hidden></div>
     <div class="feed-list" id="feed-list"></div>
     <p class="feed-end" id="feed-end" hidden>That's everything. Go drink something.</p>
   </div>
@@ -883,6 +903,63 @@ $("add-friend-btn").onclick = async ()=>{
   MY_LINKS = links;
   renderAddFriend();
 };
+
+let feedSearchTimer = null, feedSearchSeq = 0;
+function clearFeedSearch(){
+  feedSearchSeq++;
+  const box = $("feed-search-result");
+  box.hidden = true; box.innerHTML = "";
+  $("feed-list").classList.remove("dim");
+}
+async function lookupFeedUser(name){
+  const seq = ++feedSearchSeq;
+  const box = $("feed-search-result");
+  const {data:prof} = await sb.from("profiles").select("username,accent").eq("username", name).maybeSingle();
+  if(seq !== feedSearchSeq) return null;
+  box.hidden = false;
+  $("feed-list").classList.add("dim");
+  if(!prof){
+    box.innerHTML = '<p class="feed-search-none">No user with that username</p>';
+    return null;
+  }
+  const pal = PALETTES[prof.accent] || PALETTES.orange;
+  const own = prof.username === MY_USERNAME;
+  const added = MY_LINKS.includes(prof.username);
+  box.innerHTML = `<div class="feed-search-row">
+    <span class="feed-search-avatar" style="background:${pal.hero}">${esc(prof.username.charAt(0).toUpperCase())}</span>
+    <span class="feed-search-name">@${esc(prof.username)}</span>
+    ${own ? "" : `<button type="button" class="feed-search-add${added ? " added" : ""}" id="feed-search-add" ${added ? "disabled" : ""}>${added ? "Added ✓" : "+ Add friend"}</button>`}
+    <a class="feed-search-view" href="?u=${encodeURIComponent(prof.username)}">View profile</a>
+  </div>`;
+  const addBtn = $("feed-search-add");
+  if(addBtn) addBtn.onclick = async ()=>{
+    if(MY_LINKS.includes(prof.username)) return;
+    if(MY_LINKS.length >= 50){ alert("Up to 50 friend links."); return; }
+    addBtn.disabled = true; addBtn.textContent = "Adding…";
+    const links = [...MY_LINKS, prof.username];
+    const {error} = await sb.from("profiles").update({links}).eq("id", MY_ID);
+    if(error){ alert(error.message); addBtn.disabled = false; addBtn.textContent = "+ Add friend"; return; }
+    MY_LINKS = links;
+    addBtn.textContent = "Added ✓"; addBtn.classList.add("added");
+  };
+  return prof;
+}
+$("feed-search-input").addEventListener("input", (e)=>{
+  const name = e.target.value.trim().toLowerCase().replace(/^@/, "");
+  clearTimeout(feedSearchTimer);
+  if(!name){ clearFeedSearch(); return; }
+  if(!/^[a-z0-9_]{2,24}$/.test(name)){ clearFeedSearch(); return; }
+  feedSearchTimer = setTimeout(()=>lookupFeedUser(name), 350);
+});
+$("feed-search-input").addEventListener("keydown", async (e)=>{
+  if(e.key !== "Enter") return;
+  e.preventDefault();
+  const name = e.target.value.trim().toLowerCase().replace(/^@/, "");
+  if(!/^[a-z0-9_]{2,24}$/.test(name)) return;
+  clearTimeout(feedSearchTimer);
+  const prof = await lookupFeedUser(name);
+  if(prof) location.href = location.pathname + "?u=" + encodeURIComponent(prof.username);
+});
 $("tab-friends").onclick = ()=>{ if(FEED) window.scrollTo({top:0,behavior:"smooth"}); else showFeed(true); };
 $("tab-mine").onclick = ()=>{ location.href = location.pathname + "?u=" + encodeURIComponent(MY_USERNAME); };
 $("tab-add").onclick = openSheet;
