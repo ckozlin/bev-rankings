@@ -222,12 +222,12 @@ body.has-tabbar .wrap{padding-bottom:130px}
 .rank-row{position:relative;border-radius:12px}
 .rank-info{display:grid;gap:3px;min-width:0}
 .rank-info b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rank-meta{display:flex;align-items:center;gap:8px;min-width:0}
+.rank-meta{display:flex;align-items:center;gap:8px;min-width:0;overflow:hidden}
 .rank-meta .stars{flex:none}
-.rank-meta .elo-chip{flex:none}
+.rank-meta .elo-chip{flex:0 1 auto;min-width:0;overflow:hidden}
 .rank-date{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rank-row.revealed,.card.revealed{box-shadow:0 0 0 2px var(--peach)}
-.row-more{flex:none;width:36px;height:44px;display:grid;place-items:center;background:none;border:0;color:var(--muted);font-size:20px;font-weight:800;cursor:pointer;padding:0;border-radius:999px;position:relative;z-index:5}
+.row-more{flex:none;width:28px;margin-left:-4px;height:44px;display:grid;place-items:center;background:none;border:0;color:var(--muted);font-size:20px;font-weight:800;cursor:pointer;padding:0;border-radius:999px;position:relative;z-index:5}
 .card{position:relative}
 .drink-actions{position:absolute;inset:0;z-index:4;display:flex;gap:12px;align-items:center;justify-content:center;background:color-mix(in srgb,var(--bg) 55%,transparent);backdrop-filter:blur(3px) saturate(.7);-webkit-backdrop-filter:blur(3px) saturate(.7);border-radius:inherit;animation:actions-in .18s ease}
 @keyframes actions-in{from{opacity:0}to{opacity:1}}
@@ -691,7 +691,7 @@ function renderRankings(){
       <span class="rank-num${rank===1 ? " rank-num--champ" : ""}">${rank}</span>
       ${d.photo_url?`<img class="rank-thumb" src="${esc(d.photo_url)}" alt="">`:""}
       <div class="rank-info"><b>${esc(d.name)}</b><span class="rank-meta"><span class="stars stars-sm">${starString(d.stars)}</span>${eloChipHTML(d)}</span><span class="rank-date">${esc(dateLabel(d))}</span></div>
-      ${OWN?`<button type="button" class="row-more" aria-label="More actions for ${esc(d.name)}">⋯</button>`:""}
+      ${OWN?`<button type="button" class="row-more" aria-label="More actions for ${esc(d.name)}">⋮</button>`:""}
     </div>`;
   }).join("");
   bindLongPress($("rankList"));
