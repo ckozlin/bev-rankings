@@ -85,6 +85,14 @@ stack; profiles are public-read at `?u=<username>`.
 - Sip Signal: on the @ckoz37 profile only (founder feature). Friends tap to
   prompt Cameron to say what he's sipping; Abacus counter
   `beverage-diary-ckoz37-3a0d08b6` / `sippin-pings`, watched hourly.
+- Share a drink (own page only, shipped Dec 14, 2026): Latest sip card has a
+  share button; Stack Rankings rows reveal Share + Delete on press-and-hold
+  (~500ms) or via the ⋯ at the row end (Diary cards reveal the same on hold);
+  topbar share icon shares the profile. Drink links are
+  `?u=<username>&drink=<drink id>` (stable database id); opening one loads
+  that profile with the drink highlighted at top ("Shared drink" pill),
+  logged out included; invalid ids fall back to the plain profile. No share
+  controls in Their Bevs or on other people's pages.
 - Local source: `~/workspace/bev-mvp/app.html` (pushes to root `index.html`).
 
 ## Deploy
