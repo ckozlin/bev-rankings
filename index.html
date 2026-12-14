@@ -220,12 +220,15 @@ body.has-tabbar .wrap{padding-bottom:130px}
 .profile-share{flex:none;width:40px;height:44px;display:grid;place-items:center;background:none;border:0;border-radius:999px;color:var(--muted);cursor:pointer;padding:0}
 .profile-share svg{width:19px;height:19px}
 .rank-row{position:relative;border-radius:12px}
+.rank-info span{white-space:nowrap}
 .rank-row.revealed,.card.revealed{background:color-mix(in srgb,var(--peach) 14%,transparent);box-shadow:0 0 0 2px var(--peach)}
+.rank-row.revealed .row-more{visibility:hidden}
 .row-more{flex:none;width:36px;height:44px;display:grid;place-items:center;background:none;border:0;color:var(--muted);font-size:20px;font-weight:800;cursor:pointer;padding:0;border-radius:999px}
-.drink-actions{display:flex;gap:8px;align-items:center;flex:none}
-.card .drink-actions{position:absolute;top:10px;right:10px;z-index:3}
+.drink-actions{display:flex;gap:6px;align-items:center;flex:none}
+.rank-row .drink-actions{position:absolute;right:6px;top:50%;transform:translateY(-50%);z-index:4;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px;box-shadow:0 10px 24px rgba(0,0,0,.28)}
+.card .drink-actions{position:absolute;top:10px;right:10px;z-index:3;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px;box-shadow:0 10px 24px rgba(0,0,0,.28)}
 .card{position:relative}
-.drink-actions button{font:inherit;font-size:13px;font-weight:800;min-height:40px;padding:8px 14px;border:0;border-radius:999px;cursor:pointer;color:#fff;background:var(--peach)}
+.drink-actions button{font:inherit;font-size:12.5px;font-weight:800;min-height:36px;padding:6px 13px;border:0;border-radius:999px;cursor:pointer;color:#fff;background:var(--peach);white-space:nowrap}
 .drink-actions button.del{background:rgba(20,15,11,.72)}
 #share-backdrop{position:fixed;inset:0;background:rgba(20,12,4,.38);z-index:41}
 #share-sheet{position:fixed;left:0;right:0;bottom:0;z-index:42;background:var(--card);color:var(--ink);border-top:1px solid var(--line);border-radius:28px 28px 0 0;padding:12px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(0,0,0,.25)}
