@@ -220,16 +220,21 @@ body.has-tabbar .wrap{padding-bottom:130px}
 .profile-share{flex:none;width:40px;height:44px;display:grid;place-items:center;background:none;border:0;border-radius:999px;color:var(--muted);cursor:pointer;padding:0}
 .profile-share svg{width:19px;height:19px}
 .rank-row{position:relative;border-radius:12px}
-.rank-info span{white-space:nowrap}
-.rank-row.revealed,.card.revealed{background:color-mix(in srgb,var(--peach) 14%,transparent);box-shadow:0 0 0 2px var(--peach)}
-.rank-row.revealed .row-more{visibility:hidden}
-.row-more{flex:none;width:36px;height:44px;display:grid;place-items:center;background:none;border:0;color:var(--muted);font-size:20px;font-weight:800;cursor:pointer;padding:0;border-radius:999px}
-.drink-actions{display:flex;gap:6px;align-items:center;flex:none}
-.rank-row .drink-actions{position:absolute;right:6px;top:50%;transform:translateY(-50%);z-index:4;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px;box-shadow:0 10px 24px rgba(0,0,0,.28)}
-.card .drink-actions{position:absolute;top:10px;right:10px;z-index:3;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px;box-shadow:0 10px 24px rgba(0,0,0,.28)}
+.rank-info{display:grid;gap:3px;min-width:0}
+.rank-info b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank-meta{display:flex;align-items:center;gap:8px;min-width:0}
+.rank-meta .stars{flex:none}
+.rank-meta .elo-chip{flex:none}
+.rank-date{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rank-row.revealed,.card.revealed{box-shadow:0 0 0 2px var(--peach)}
+.row-more{flex:none;width:36px;height:44px;display:grid;place-items:center;background:none;border:0;color:var(--muted);font-size:20px;font-weight:800;cursor:pointer;padding:0;border-radius:999px;position:relative;z-index:5}
 .card{position:relative}
-.drink-actions button{font:inherit;font-size:12.5px;font-weight:800;min-height:36px;padding:6px 13px;border:0;border-radius:999px;cursor:pointer;color:#fff;background:var(--peach);white-space:nowrap}
-.drink-actions button.del{background:rgba(20,15,11,.72)}
+.drink-actions{position:absolute;inset:0;z-index:4;display:flex;gap:12px;align-items:center;justify-content:center;background:color-mix(in srgb,var(--bg) 55%,transparent);backdrop-filter:blur(3px) saturate(.7);-webkit-backdrop-filter:blur(3px) saturate(.7);border-radius:inherit;animation:actions-in .18s ease}
+@keyframes actions-in{from{opacity:0}to{opacity:1}}
+.drink-actions button{font:inherit;font-size:15px;font-weight:800;min-height:48px;min-width:112px;padding:12px 22px;border:0;border-radius:999px;cursor:pointer;color:#fff;background:var(--peach);white-space:nowrap;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.drink-actions button:active{transform:scale(.96)}
+.drink-actions button.del{background:rgba(20,15,11,.85)}
+@media (prefers-reduced-motion: reduce){.drink-actions{animation:none}.drink-actions button:active{transform:none}}
 #share-backdrop{position:fixed;inset:0;background:rgba(20,12,4,.38);z-index:41}
 #share-sheet{position:fixed;left:0;right:0;bottom:0;z-index:42;background:var(--card);color:var(--ink);border-top:1px solid var(--line);border-radius:28px 28px 0 0;padding:12px 18px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -12px 40px rgba(0,0,0,.25)}
 #share-sheet .inner{max-width:560px;margin:0 auto;display:grid;gap:12px}
@@ -685,8 +690,7 @@ function renderRankings(){
     <div class="rank-row${OWN?" longpress":""}" data-id="${esc(d.id)}" data-name="${esc(d.name)}">
       <span class="rank-num${rank===1 ? " rank-num--champ" : ""}">${rank}</span>
       ${d.photo_url?`<img class="rank-thumb" src="${esc(d.photo_url)}" alt="">`:""}
-      <div class="rank-info"><b>${esc(d.name)}</b><span>${esc(dateLabel(d))}</span></div>
-      <span class="rank-side"><span class="stars stars-sm">${starString(d.stars)}</span>${eloChipHTML(d)}</span>
+      <div class="rank-info"><b>${esc(d.name)}</b><span class="rank-meta"><span class="stars stars-sm">${starString(d.stars)}</span>${eloChipHTML(d)}</span><span class="rank-date">${esc(dateLabel(d))}</span></div>
       ${OWN?`<button type="button" class="row-more" aria-label="More actions for ${esc(d.name)}">⋯</button>`:""}
     </div>`;
   }).join("");
@@ -750,6 +754,7 @@ function revealDrinkActions(el){
   actions.className = "drink-actions";
   actions.innerHTML = '<button type="button" data-act="share">Share</button><button type="button" class="del" data-act="delete">Delete</button>';
   el.appendChild(actions);
+  actions.addEventListener("click", ev=>{ if(ev.target===actions){ ev.stopPropagation(); dismissDrinkActions(); } });
   actions.querySelector('[data-act="share"]').onclick = ev=>{
     ev.stopPropagation(); dismissDrinkActions();
     if(drink) openShareSheet(drink.name + " — @" + USERNAME, drinkShareUrl(drink));
